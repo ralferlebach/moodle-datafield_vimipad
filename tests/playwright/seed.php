@@ -27,6 +27,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
+
+// A tool for the command line only. This stands before everything else, so a copy
+// in a site installed from a Git checkout neither runs nor says anything on the web.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit(1);
+}
+
 define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/../../../../../../config.php');
@@ -76,6 +85,8 @@ $course = create_course((object) [
 $teacher = datafield_seed_user('vdf_t', 'Tay', 'Teacher', 'Vimi!df_T1', $course->id, 'editingteacher');
 $student = datafield_seed_user('vdf_s', 'Sam', 'Student', 'Vimi!df_S1', $course->id, 'student');
 
+$other = datafield_seed_user('vdf_o', 'Ola', 'Other', 'Vimi!df_O1', $course->id, 'student');
+
 $module = $DB->get_record('modules', ['name' => 'data'], '*', MUST_EXIST);
 $created = add_moduleinfo((object) [
     'modulename' => 'data', 'module' => $module->id, 'course' => $course->id, 'section' => 1,
@@ -119,6 +130,10 @@ echo "export VIMIDATAFIELD_DATA_ID='{$dataid}'\n";
 echo "export VIMIDATAFIELD_TEACHER='{$teacher->username}'\n";
 echo "export VIMIDATAFIELD_TEACHER_PASS='Vimi!df_T1'\n";
 echo "export VIMIDATAFIELD_TEACHER_NAME='Tay Teacher'\n";
+echo "export VIMIDATAFIELD_FIELD_ID='{$fieldid}'\n";
+echo "export VIMIDATAFIELD_RECORD_ID='{$recordid}'\n";
+echo "export VIMIDATAFIELD_OTHER='{$other->username}'\n";
+echo "export VIMIDATAFIELD_OTHER_PASS='Vimi!df_O1'\n";
 echo "export VIMIDATAFIELD_STUDENT='{$student->username}'\n";
 echo "export VIMIDATAFIELD_STUDENT_PASS='Vimi!df_S1'\n";
 echo "export VIMIDATAFIELD_STUDENT_NAME='Sam Student'\n";

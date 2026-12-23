@@ -1,7 +1,7 @@
 moodle-datafield_vimipad
 ========================
 
-[![Moodle Plugin CI](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-ci.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions?query=workflow%3A%22Moodle+Plugin+CI%22+branch%3Amain) [![ViMi Pad: Database field](https://img.shields.io/badge/ViMi%20Pad-Database%20field-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
+[![Moodle Plugin CI (main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml?query=branch%3Amain) [![ViMi Pad: Database field](https://img.shields.io/badge/ViMi%20Pad-Database%20field-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
 
 The ViMi Pad database field adds a knowledge map as a field type in the Database activity, so a map can be one column of a collection that participants build together.
 
@@ -25,7 +25,19 @@ displayed and searched.
 Requirements
 ------------
 
-This plugin requires Moodle 4.5+
+This plugin requires Moodle 4.5 and supports Moodle 4.5 to 5.3, the range declared as `$plugin->supported` in version.php.
+
+These combinations are tested automatically for every release:
+
+| Moodle | PHP | Database |
+|---|---|---|
+| 4.5 | 8.2, 8.3 | MariaDB, PostgreSQL |
+| 5.0 | 8.2, 8.3 | PostgreSQL, MariaDB |
+| 5.1 | 8.3 | PostgreSQL, MariaDB |
+| 5.2 | 8.3 | PostgreSQL |
+| 5.3 | 8.3 | PostgreSQL |
+
+Other PHP versions that your Moodle release accepts may work, but are not tested here.
 
 It also requires the ViMi Pad activity, declared as a dependency in version.php. Install both from the same release:
 every build pins the activity build it was tested against:
@@ -124,6 +136,12 @@ An overview of the whole plugin family is published at:
 https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/
 
 
+Security reports and contributions
+----------------------------------
+
+Please do not report a security problem in a public issue; see SECURITY.md. How to contribute a change, and which checks it has to pass, is described in CONTRIBUTING.md.
+
+
 Bug and problem reports / Support requests
 ------------------------------------------
 
@@ -164,7 +182,7 @@ This plugin is designed to be compatible with all currently supported versions o
 Translating this plugin
 -----------------------
 
-This Moodle plugin is provided with English and German language packs only. Translations into other languages must be managed through AMOS (https://lang.moodle.org), where they will become part of Moodle's official language pack.
+The released package of this plugin contains English only. The repository also keeps translations into 15 languages, for testing and as a starting point. Translations into other languages must be managed through AMOS (https://lang.moodle.org), where they will become part of Moodle's official language pack.
 
 As the plugin creator, we continue to maintain the German translation. For all other languages, we kindly ask you to contribute your translations directly in AMOS. These contributions will be reviewed by Moodle's official language pack maintainers before being included in the official repository.
 

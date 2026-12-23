@@ -20,7 +20,7 @@
  */
 
 import {test, expect, Page} from '@playwright/test';
-import {readEnv, login} from './support/env';
+import {readEnv, login, scriptsReady} from './support/env';
 
 const env = readEnv();
 
@@ -38,62 +38,53 @@ test.describe('datafield_vimipad - Teacher stories', () => {
         await expect(page.getByText(/ViMi Pad/i).first()).toBeAttached({timeout: 20_000});
     });
 
-    // T2: with an entry already holding a map, changing the profile is refused.
+    // T2: with an entry already holding a map, changing the profile is refused;
+    // everything else about the field can still be changed.
     test('T2 - the profile is locked once entries hold maps', async ({page}) => {
         await login(page, env.baseURL, env.teacher);
-        // Open the field editor for the ViMi Pad field, change the profile, save.
-        await page.goto(`${env.baseURL}/mod/data/field.php?d=${env.dataId}&mode=display&lang=en`);
-        // The profile select may be named param1; pick a different profile if it
-        // is offered, then save, and expect the lock message.
+        const openField = async(): Promise<void> => {
+            await page.goto(`${env.baseURL}/mod/data/field.php?d=${env.dataId}&lang=en`);
+            await scriptsReady(page);
+            const row = page.getByRole('row', {name: /ViMi Pad/});
+            await row.getByRole('button').first().click();
+            await page.getByRole('menuitem', {name: 'Edit'}).click();
+            await expect(page.locator('select[name="param1"]')).toBeVisible();
+        };
         const profile = page.locator('select[name="param1"]');
-        // The field edit form may render the profile as a select; if so, changing
-        // it to a different profile with entries present must be refused.
-        if (await profile.count() > 0) {
-            await expect(profile.first()).toBeVisible({timeout: 15_000});
-            const options = profile.locator('option');
-            if (await options.count() > 1) {
-                // Choose whichever profile is not currently selected.
-                const current = await profile.inputValue();
-                const values: string[] = await options.evaluateAll(
-                    (els) => els.map((el) => (el as HTMLOptionElement).value)
-                );
-                const target = values.find((v) => v && v !== current);
-                if (target) {
-                    await profile.selectOption(target);
-                    await page.getByRole('button', {name: /Save changes|Save/i}).first().click();
-                    await expect(page.getByText(/profile cannot be changed|Diagrammprofil/i).first())
-                        .toBeVisible({timeout: 20_000});
-                }
-            }
-        }
+        const description = page.locator('input[name="description"]');
+
+        await openField();
+        await expect(profile).toHaveValue('conceptmap');
+        expect(await profile.locator('option').count()).toBeGreaterThan(5);
+        await profile.selectOption('flow');
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(page.getByText(/profile cannot be changed/i).first()).toBeVisible();
+        await openField();
+        await expect(profile).toHaveValue('conceptmap');
+
+        const text = 'Described ' + Date.now();
+        await description.fill(text);
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await openField();
+        await expect(description).toHaveValue(text);
+        await expect(profile).toHaveValue('conceptmap');
     });
 });
 
 test.describe('datafield_vimipad - Student stories', () => {
-    // S1: the ViMi Pad editor is offered on the add-entry form.
-    test('S1 - the editor is offered on the entry form', async ({page}) => {
-        await login(page, env.baseURL, env.student);
-        await page.goto(`${env.baseURL}/mod/data/edit.php?d=${env.dataId}&lang=en`);
-        await expect(page.locator('.datafield_vimipad_editor').first()).toBeVisible({timeout: 30_000});
-    });
-
-    // S2: the list view renders a stored map read-only.
-    test('S2 - a stored map renders in the list view', async ({page}) => {
-        await login(page, env.baseURL, env.student);
-        // Address the database by instance id and ask for the list view
-        // explicitly. view.php can land on the single-entry view depending on
-        // leftover per-user state, and the field markup only appears where the
-        // list template is rendered.
+    // S2: the list view draws the stored map and offers no way to change it.
+    test('S2 - a stored map is drawn read-only in the list view', async ({page}) => {
+        await login(page, env.baseURL, env.other);
         await page.goto(`${env.baseURL}/mod/data/view.php?d=${env.dataId}&mode=list&lang=en`);
-
-        // The entry itself must be listed before the field markup can exist.
-        await expect(page.locator('.defaulttemplate-listentry, .datafield_vimipad').first())
-            .toBeAttached({timeout: 30_000});
-
-        // The browse container is emitted by display_browse_field(); the editor
-        // mounts into it asynchronously. Assert the container reaches the DOM.
-        await expect(page.locator('.datafield_vimipad_browse, .datafield_vimipad_editor').first())
-            .toBeAttached({timeout: 30_000});
+        const map = page.locator(`#field_${env.fieldId}_r${env.recordId}_editor`);
+        await map.scrollIntoViewIfNeeded();
+        await expect(map.locator('.vimipad-canvas-node', {hasText: 'Cat'})).toHaveCount(1, {timeout: 30_000});
+        await expect(map.locator('.vimipad-canvas-node', {hasText: 'Animal'})).toHaveCount(1);
+        await expect(map.locator('.vimipad-canvas-node')).toHaveCount(2);
+        await expect(map).toContainText('is a');
+        await expect(map.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
+        // The value is there to be shown, not to be submitted.
+        await expect(page.locator(`#field_${env.fieldId}_r${env.recordId}_value`)).not.toHaveAttribute('name');
     });
 });
 
@@ -200,5 +191,54 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
             expect(box!.y + box!.height / 2).toBeGreaterThan(canvas.y);
             expect(box!.y + box!.height / 2).toBeLessThan(canvas.y + canvas.height);
         }
+    });
+
+    // An entry through its whole life: positions are kept, others may look but
+    // not touch, the search finds it by a label, and a second edit is stored.
+    test('S6 - an entry keeps its map through reopening, search and editing', async ({browser}) => {
+        test.setTimeout(120_000);
+        const page = await (await browser.newContext()).newPage();
+        const label = 'Zürich ' + Date.now();
+        await openEntryForm(page);
+        await addConcept(page, label);
+        const value = page.locator(`#field_${env.fieldId}_value`);
+        const target = node(page, label);
+        const from = (await target.boundingBox())!;
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(from.x + from.width / 2 + 150, from.y + from.height / 2 + 50, {steps: 10});
+        await page.mouse.up();
+        const drawn = JSON.parse(await value.inputValue());
+        expect(Object.keys(JSON.parse(drawn.layoutjson).pos)).toEqual([drawn.nodes[0].stableid]);
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(node(page, label)).toBeVisible({timeout: 30_000});
+        const rid = /rid=(\d+)/.exec(page.url())?.[1]
+            ?? /_r(\d+)_editor/.exec((await page.locator('.datafield_vimipad_browse', {hasText: label}).getAttribute('id'))!)![1];
+
+        const edit = `${env.baseURL}/mod/data/edit.php?d=${env.dataId}&rid=${rid}&lang=en`;
+        await page.goto(edit);
+        await expect(node(page, label)).toBeVisible({timeout: 30_000});
+        const reopened = JSON.parse(await value.inputValue());
+        expect(reopened.nodes).toEqual(drawn.nodes);
+        expect(JSON.parse(reopened.layoutjson)).toEqual(JSON.parse(drawn.layoutjson));
+        await addConcept(page, 'Second thought');
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(node(page, 'Second thought')).toBeVisible({timeout: 30_000});
+        await expect(node(page, label)).toBeVisible();
+
+        const other = await (await browser.newContext()).newPage();
+        await login(other, env.baseURL, env.other);
+        const search = (term: string) => `${env.baseURL}/mod/data/view.php?d=${env.dataId}&mode=list&advanced=1`
+            + `&f_${env.fieldId}=${encodeURIComponent(term)}&filter=1&lang=en`;
+        await other.goto(search(label));
+        await expect(other.locator(`#field_${env.fieldId}_r${rid}_editor`)).toHaveCount(1);
+        await expect(other.locator('.datafield_vimipad_browse')).toHaveCount(1);
+        await other.goto(search('nothing like this'));
+        await expect(other.locator('.datafield_vimipad_browse')).toHaveCount(0);
+        // Somebody else's entry cannot be opened for editing.
+        await other.goto(edit);
+        await expect(other.locator('.datafield_vimipad_editor')).toHaveCount(0);
+        await other.context().close();
+        await page.context().close();
     });
 });
