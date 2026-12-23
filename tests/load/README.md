@@ -46,3 +46,16 @@ These runs need a live, seeded site and create courses, users and database
 entries. `/tests/load` is `export-ignore` in `.gitattributes` and never ships in a
 release package; the downloaded JMeter distribution, the k6 binary and `.jtl`
 results are gitignored.
+
+## People at work
+
+```bash
+php mod/data/field/vimipad/tests/load/entries.php 10 100 60 > /tmp/fixture.json   # people, entries, concepts
+k6 run -e FIXTURE=/tmp/fixture.json -e DURATION=60s \
+    mod/data/field/vimipad/tests/load/datafield_vimipad-entries.k6.js
+```
+
+Everybody browses, adds an entry, finds it by a word in its map, and changes it. Everybody also tries to
+change the entry of somebody else, and looks for one that has not been approved (`leaks`). Errors and
+leaks have no tolerance; 95 % of the requests of each kind have to stay below `MAXMS` (3000). What an
+entry may cost in queries and page size is fixed in `tests/field_test.php`.

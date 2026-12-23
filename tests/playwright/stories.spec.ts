@@ -161,8 +161,9 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
         const target = node(page, 'Precipitation');
         await expect(target).toBeVisible();
 
+        // Hovering waits until the page has stopped scrolling and the concept is under the pointer.
+        await target.hover();
         const before = (await target.boundingBox())!;
-        await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
         await page.mouse.down();
         await page.mouse.move(before.x + before.width / 2 + 160, before.y + before.height / 2 + 60, {steps: 12});
         await page.mouse.up();
@@ -203,8 +204,9 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
         await addConcept(page, label);
         const value = page.locator(`#field_${env.fieldId}_value`);
         const target = node(page, label);
+        // Hovering waits until the page has stopped scrolling and the concept is under the pointer.
+        await target.hover();
         const from = (await target.boundingBox())!;
-        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
         await page.mouse.down();
         await page.mouse.move(from.x + from.width / 2 + 150, from.y + from.height / 2 + 50, {steps: 10});
         await page.mouse.up();

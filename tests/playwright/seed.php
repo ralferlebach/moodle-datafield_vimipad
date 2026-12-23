@@ -44,6 +44,10 @@ require_once($CFG->dirroot . '/course/modlib.php');
 require_once($CFG->dirroot . '/user/lib.php');
 require_once($CFG->libdir . '/enrollib.php');
 
+// Some of what happens below asks who is acting, for example a gallery that takes
+// copies of the maps this person may see.
+\core\session\manager::set_user(get_admin());
+
 /**
  * Create or fetch an enrolled user with a known password.
  *
