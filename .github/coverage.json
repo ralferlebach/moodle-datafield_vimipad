@@ -1,12 +1,14 @@
 {
-  "confirmed": false,
+  "confirmed": true,
   "floors": {
     "php-lines": 96,
     "php-critical-lines": 96,
-    "php-branches": 87,
-    "php-critical-branches": 87,
+    "php-changed-lines": 90,
+    "php-branches": 90,
+    "php-critical-branches": 90,
     "amd-lines": 100,
-    "amd-branches": 100
+    "amd-branches": 100,
+    "amd-changed-lines": 90
   },
   "critical": [
     "^field\\.class\\.php$",

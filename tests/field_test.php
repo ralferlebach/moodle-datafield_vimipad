@@ -291,4 +291,21 @@ final class field_test extends \advanced_testcase {
         $this->assertLessThanOrEqual(1, $cost[2][1]);
         $this->assertLessThan(1000, $cost[2][2]);
     }
+
+    /**
+     * A value sent as a list, and maps without their lists, are read for what they are.
+     *
+     * @return void
+     */
+    public function test_odd_values(): void {
+        $read = new \ReflectionMethod(\data_field_vimipad::class, 'normalise_value');
+        $this->assertSame('{}', $read->invoke(null, [' {} ', 'more']));
+        $this->assertSame('', $read->invoke(null, []));
+        $this->assertSame('', $read->invoke(null, null));
+        $empty = \data_field_vimipad::map_summary('{"nodes":[],"relations":[]}');
+        $this->assertSame($empty, \data_field_vimipad::map_summary('{}'));
+        $this->assertSame($empty, \data_field_vimipad::map_summary('{"nodes":"x","relations":5}'));
+        $options = \data_field_vimipad::profile_options();
+        $this->assertSame(array_values(\mod_vimipad\profile\profiles::all()), array_keys($options));
+    }
 }

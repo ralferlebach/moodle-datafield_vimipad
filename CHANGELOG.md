@@ -6,6 +6,21 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.0-dev, build 2026122401
+
+### Fixed
+- Moving one element of a map dropped the stored places and sizes of all others. Needs
+  mod_vimipad 2026122401.
+
+### Build and tests
+- Every coverage figure is at least 90 %, and the pipelines fail below that. This holds
+  for lines and branches, code that decides about access, AMD modules and changed lines.
+- The measurement no longer crashes with Xdebug 3.5: only files of the plugin are
+  measured, not what the tests put in place of the database.
+- The browser stories run when somebody starts them, no longer at every push. They must
+  have run on the commit before a release.
+- The browser stories log in again at once if Moodle has emptied the password field.
+
 ## 1.1.0-dev, build 2026122400
 
 ### Build and tests
