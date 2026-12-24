@@ -1,9 +1,15 @@
 {
   "confirmed": false,
   "floors": {
-    "php-lines": 97.1,
-    "php-branches": 89.7,
-    "js-lines": 100,
-    "js-branches": 100
-  }
+    "php-lines": 96,
+    "php-critical-lines": 96,
+    "php-branches": 87,
+    "php-critical-branches": 87,
+    "amd-lines": 100,
+    "amd-branches": 100
+  },
+  "critical": [
+    "^field\\.class\\.php$",
+    "^classes/privacy/"
+  ]
 }

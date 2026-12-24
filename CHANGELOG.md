@@ -6,6 +6,14 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.0-dev, build 2026122400
+
+### Build and tests
+- The pipelines wait up to ten minutes for a branch of mod_vimipad that is behind,
+  and then say which build is missing. Every job of a run uses the same commit.
+- Coverage has separate figures for the code that decides about access and stored
+  data.
+
 ## 1.1.0-dev, build 2026122301
 
 ### Build and tests
