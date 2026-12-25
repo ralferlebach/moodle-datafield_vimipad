@@ -5,6 +5,9 @@
 
 # --- Never distribute: repository and CI plumbing -------------------------
 /.github            export-ignore
+/.phpcsignore       export-ignore
+/phpunit.xml        export-ignore
+/phpmd.xml          export-ignore
 /.gitattributes     export-ignore
 /.gitignore         export-ignore
 /phpcs.xml          export-ignore
@@ -23,6 +26,15 @@
 # token. A fine developer tool; it has no place on a production Moodle server.
 /tests/load         export-ignore
 /tests/playwright  export-ignore
+
+# --- Never distribute: JavaScript unit tests and their toolchain ----------
+/tests/js           export-ignore
+/babel.config.js    export-ignore
+/package.json       export-ignore
+/package-lock.json  export-ignore
+/coverage           export-ignore
+/node_modules       export-ignore
+*.log               export-ignore
 
 # Ship English only, in the plugin and in every subplugin; the repository keeps
 # every language for testing and for AMOS.

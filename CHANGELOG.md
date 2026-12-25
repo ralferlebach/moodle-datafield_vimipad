@@ -6,7 +6,109 @@ semantic-ish plain patch numbering.
 
 
 
-## Unreleased
+## 1.1.0-dev, build 2026122501
+
+### Build and tests
+- No known vulnerability of any level in the packages for testing. parse5 is at 8.1.1, so
+  that no exception is left. Findings of a lower level are named in the log. (#4)
+
+## 1.1.0-dev, build 2026122402
+
+### Changed
+- A map that the field does not accept comes back with a message in the form, and nothing
+  of the entry is changed. Until now the other fields of the entry were stored.
+- Entries imported from a file are checked as well. A value that is no map is left out, and
+  a message names the entry.
+
+### Build and tests
+- New tests for the way of a map through the database activity: who can see, find, change
+  and delete it, across groups, databases and courses, by import and by restore.
+- A coverage figure that has a floor and is missing, or that has nothing to count, now fails
+  the check, and so does code without a floor. Exceptions need a written reason.
+- After each measurement the pipeline checks that every test file has run.
+
+## 1.1.0-dev, build 2026122401
+
+### Fixed
+- Moving one element of a map dropped the stored places and sizes of all others. Needs
+  mod_vimipad 2026122401.
+
+### Build and tests
+- Every coverage figure is at least 90 %, and the pipelines fail below that. This holds
+  for lines and branches, code that decides about access, AMD modules and changed lines.
+- The measurement no longer crashes with Xdebug 3.5: only files of the plugin are
+  measured, not what the tests put in place of the database.
+- The browser stories run when somebody starts them, no longer at every push. They must
+  have run on the commit before a release.
+- The browser stories log in again at once if Moodle has emptied the password field.
+
+## 1.1.0-dev, build 2026122400
+
+### Build and tests
+- The pipelines wait up to ten minutes for a branch of mod_vimipad that is behind,
+  and then say which build is missing. Every job of a run uses the same commit.
+- Coverage has separate figures for the code that decides about access and stored
+  data.
+
+## 1.1.0-dev, build 2026122301
+
+### Build and tests
+- Coverage counts lines and branches, separately for PHP and JavaScript, and shows
+  the changed lines on their own. A missing report, one from another commit, or one
+  that leaves out a file of the plugin stops the pipeline. The floors in
+  .github/coverage.json warn until the maintainer confirms them.
+- PHPCompatibility for PHP 8.2 to 8.4, and Semgrep with own rules for the ways data
+  enters and leaves a Moodle plugin. Both are tried on examples first.
+- The browser stories run on development as well, on Moodle 4.5 and 5.3.
+- A release also needs the security workflow and the browser stories of both
+  Moodle versions. A skipped PHP unit test fails the run.
+- The two Behat scenarios of the list view run on Moodle 5.3 again. They had been
+  left out there since a fault in an early state of 5.3.
+- Load test for browsing, searching, adding and changing entries:
+  tests/load/entries.php.
+
+## 1.1.0-dev, build 2026122300
+
+### Build and tests
+- PHP 8.1 is no longer tested. The supported Moodle range is unchanged.
+- The pipelines pin their actions, moodle-plugin-ci and PHPStan, keep coverage
+  reports for PHP and JavaScript, and have a separate security workflow (npm
+  audit, workflow checks, CodeQL, Scorecard) and Dependabot.
+- mod_vimipad is resolved once per run, to one commit, for every job. The release
+  check refuses runs with different commits, or a commit without a tag.
+- A tagged release needs every check in .github/release-requirements.json,
+  successful and on the commit that is packed. Missing, skipped or neutral checks
+  stop it, and the published ZIP must be the one that was installed for the test.
+- Developer scripts answer the web with 404 and an empty page, and are tested for
+  it. Development files stay out of the release ZIP.
+- PHPStan (level 5, with a baseline of reviewed findings) runs against a real
+  Moodle code base.
+- Accessibility stories: WCAG 2.2 A and AA rules with axe, use by keyboard alone,
+  and use at 200 % zoom.
+- Browser stories for the locked profile, the list view, and reopening, searching
+  and editing an entry; JavaScript unit tests for the field.
+- SECURITY.md and CONTRIBUTING.md; the README names the tested combinations, and
+  its badge shows the release pipeline of main.
+
+## 1.1.0-dev, builds up to 2026100601
+
+- Development line after 1.0.0: MATURITY_ALPHA, release 1.1.0-dev. Version
+  numbers now advance with every delivered build.
+
+### Added
+- Browser stories for editing a map in an entry: two concepts added through
+  the form both appear, are in the submitted value and come back after saving
+  (S3); a concept can be dragged (S4); Arrange keeps every concept on screen
+  (S5). The earlier stories only checked that the editor appears.
+
+### Fixed
+- The field's icon in mod_data's "Create a field" menu. Moodle 5.0 and later
+  take it from the field's own pix/icon, which this plugin ships. Moodle 4.5
+  asks for an image in mod_data's own pix folder instead; a plugin may not
+  supply one there, and mapping it through get_fontawesome_icon_map() is
+  refused by core because a plugin may only map its own icons. The README
+  describes the 4.5 site customisation that adds it, and a test renders the
+  real menu and checks the right route on each version.
 
 ### Added
 - Plugin logo added as pix/datafield_vimipad-icon-color-200.png and .svg. The

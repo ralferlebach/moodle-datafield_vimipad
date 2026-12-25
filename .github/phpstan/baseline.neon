@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#2 \$template \(string\) of method data_field_vimipad\:\:display_browse_field\(\) should be compatible with parameter \$template \(object\) of method data_field_base\:\:display_browse_field\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: ../../field.class.php

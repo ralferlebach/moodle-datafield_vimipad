@@ -201,4 +201,111 @@ final class field_test extends \advanced_testcase {
         $this->assertStringContainsString('Water', $html);
         $this->assertStringContainsString('<noscript>', $html);
     }
+
+    /**
+     * A field on a new database.
+     *
+     * @return \data_field_vimipad
+     */
+    private function field(): \data_field_vimipad {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $PAGE->set_url('/mod/data/view.php');
+        $course = $this->getDataGenerator()->create_course();
+        $data = $this->getDataGenerator()->create_module('data', ['course' => $course->id]);
+        $record = (object) ['dataid' => $data->id, 'type' => 'vimipad', 'name' => 'Map <b>1</b>', 'description' => '',
+            'param1' => 'conceptmap'];
+        $record->id = $this->getDataGenerator()->get_plugin_generator('mod_data')->create_field($record, $data)->field->id;
+        return data_get_field_from_id($record->id, $data);
+    }
+
+    /**
+     * The form of an entry carries the stored map, or the one just sent.
+     */
+    public function test_entry_form(): void {
+        global $DB;
+        $field = $this->field();
+        $name = 'field_' . $field->field->id;
+        $map = '{"profile":"conceptmap","nodes":[{"stableid":"n1","label":"\"><script>x</script>"}],"relations":[]}';
+        $empty = $field->display_add_field();
+        $this->assertStringContainsString('name="' . $name . '"', $empty);
+        $this->assertStringContainsString('value=""', $empty);
+
+        $entry = $DB->insert_record('data_records', (object) ['dataid' => $field->data->id, 'userid' => 2, 'groupid' => 0,
+            'timecreated' => 1, 'timemodified' => 1]);
+        $this->assertTrue($field->update_content($entry, [$map]));
+        $html = $field->display_add_field($entry);
+        $this->assertStringContainsString(s($map), $html);
+        $this->assertStringNotContainsString('<script>x', $html);
+        $this->assertStringContainsString('value="sent"', $field->display_add_field($entry, (object) [$name => 'sent']));
+        $this->assertStringContainsString('value=""', $field->display_add_field($entry, (object) ['other' => 'sent']));
+
+        // Browsing shows it without offering it for sending.
+        $html = $field->display_browse_field($entry, 'singletemplate');
+        $this->assertStringContainsString(s($map), $html);
+        $this->assertStringNotContainsString('name="', $html);
+        $this->assertTrue($field->update_content($entry, ''));
+        $this->assertSame('', $field->display_browse_field($entry, 'singletemplate'));
+        $this->assertSame(1, $DB->count_records('data_content', ['recordid' => $entry]));
+    }
+
+    /**
+     * A new field starts as a concept map, and exports the map as it is.
+     */
+    public function test_defaults_and_export(): void {
+        $field = $this->field();
+        $this->assertTrue($field->define_default_field());
+        $this->assertSame('conceptmap', $field->field->param1);
+        $this->assertTrue($field->text_export_supported());
+        $this->assertSame('{}', $field->export_text_value((object) ['content' => '{}']));
+        $this->assertSame('', $field->export_text_value((object) []));
+        $this->assertStringContainsString('icon', $field->image());
+    }
+
+    /**
+     * Showing or saving an entry costs the same few queries whatever the size of the
+     * map, and the page grows by the map alone.
+     */
+    public function test_cost_of_an_entry(): void {
+        global $DB;
+        $field = $this->field();
+        $cost = [];
+        foreach ([2, 2, 400] as $size) {
+            $map = json_encode(['profile' => 'conceptmap', 'relations' => [], 'nodes' => array_map(
+                fn(int $i): array => ['stableid' => 'n' . $i, 'label' => 'Concept ' . $i],
+                range(1, $size)
+            )]);
+            $entry = $DB->insert_record('data_records', (object) ['dataid' => $field->data->id, 'userid' => 2, 'groupid' => 0,
+                'timecreated' => 1, 'timemodified' => 1]);
+            $queries = fn(): int => $DB->perf_get_reads() + $DB->perf_get_writes();
+            $start = $queries();
+            $field->update_content($entry, $map);
+            $saved = $queries();
+            $html = $field->display_browse_field($entry, 'listtemplate');
+            $cost[] = [$saved - $start, $queries() - $saved, strlen($html) - strlen(s($map))];
+        }
+        // The first one fills the caches of Moodle.
+        $this->assertSame(array_slice($cost[1], 0, 2), array_slice($cost[2], 0, 2));
+        $this->assertLessThanOrEqual(2, $cost[2][0]);
+        $this->assertLessThanOrEqual(1, $cost[2][1]);
+        $this->assertLessThan(1000, $cost[2][2]);
+    }
+
+    /**
+     * A value sent as a list, and maps without their lists, are read for what they are.
+     *
+     * @return void
+     */
+    public function test_odd_values(): void {
+        $read = new \ReflectionMethod(\data_field_vimipad::class, 'normalise_value');
+        $this->assertSame('{}', $read->invoke(null, [' {} ', 'more']));
+        $this->assertSame('', $read->invoke(null, []));
+        $this->assertSame('', $read->invoke(null, null));
+        $empty = \data_field_vimipad::map_summary('{"nodes":[],"relations":[]}');
+        $this->assertSame($empty, \data_field_vimipad::map_summary('{}'));
+        $this->assertSame($empty, \data_field_vimipad::map_summary('{"nodes":"x","relations":5}'));
+        $options = \data_field_vimipad::profile_options();
+        $this->assertSame(array_values(\mod_vimipad\profile\profiles::all()), array_keys($options));
+    }
 }
