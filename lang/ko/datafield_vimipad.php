@@ -28,6 +28,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['fieldtypelabel'] = 'ViMi Pad';
+$string['invalidmap'] = '이 필드에서 허용하는 ViMi Pad 맵이 아닙니다. 아무것도 저장되지 않았습니다.';
+$string['invalidmapimport'] = '항목 {$a->entry}이(가) 맵 없이 추가되었습니다. “{$a->field}” 필드의 값이 이 필드에서 허용하는 ViMi Pad 맵이 아닙니다.';
 $string['mapsummary'] = '노드 {$a->nodes}개와 관계 {$a->relations}개가 있는 맵';
 $string['noscript'] = '이 필드에서 맵을 작성하려면 JavaScript를 활성화해야 합니다.';
 $string['pluginname'] = 'ViMi Pad';

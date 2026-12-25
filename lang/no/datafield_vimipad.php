@@ -28,6 +28,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['fieldtypelabel'] = 'ViMi Pad';
+$string['invalidmap'] = 'Dette er ikke et ViMi Pad-kart som dette feltet godtar. Ingenting er lagret.';
+$string['invalidmapimport'] = 'Oppføringen {$a->entry} er lagt til uten et kart: verdien for feltet «{$a->field}» er ikke et ViMi Pad-kart som dette feltet godtar.';
 $string['mapsummary'] = 'Kart med {$a->nodes} node(r) og {$a->relations} relasjon(er)';
 $string['noscript'] = 'Dette feltet krever at JavaScript er aktivert for å bygge kartet.';
 $string['pluginname'] = 'ViMi Pad';

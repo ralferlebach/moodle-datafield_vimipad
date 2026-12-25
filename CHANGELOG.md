@@ -6,6 +6,21 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.0-dev, build 2026122402
+
+### Changed
+- A map that the field does not accept comes back with a message in the form, and nothing
+  of the entry is changed. Until now the other fields of the entry were stored.
+- Entries imported from a file are checked as well. A value that is no map is left out, and
+  a message names the entry.
+
+### Build and tests
+- New tests for the way of a map through the database activity: who can see, find, change
+  and delete it, across groups, databases and courses, by import and by restore.
+- A coverage figure that has a floor and is missing, or that has nothing to count, now fails
+  the check, and so does code without a floor. Exceptions need a written reason.
+- After each measurement the pipeline checks that every test file has run.
+
 ## 1.1.0-dev, build 2026122401
 
 ### Fixed

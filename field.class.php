@@ -131,7 +131,7 @@ class data_field_vimipad extends data_field_base {
         $fieldid = 'field_' . $this->field->id;
         $inputid = $fieldid . '_value';
         $containerid = $fieldid . '_editor';
-        $profile = self::clamp_profile($this->field->param1);
+        $profile = $this->profile();
 
         // Hidden value field carrying the serialised map; the editor mirrors edits into it.
         $hidden = html_writer::empty_tag('input', [
@@ -179,6 +179,69 @@ class data_field_vimipad extends data_field_base {
         if ($keys) {
             $PAGE->requires->strings_for_js($keys, 'mod_vimipad');
         }
+    }
+
+    /**
+     * Check what somebody sends before anything about the entry is stored.
+     *
+     * Without this a map that is refused would leave the other fields of the entry
+     * changed, because the database activity stores one field after the other.
+     *
+     * @param stdClass[] $values The submitted values, each with "value".
+     * @return string|false The message for the form, or false if the value can be stored.
+     */
+    public function field_validation($values) {
+        foreach ($values as $value) {
+            if (!$this->can_store($value->value ?? '')) {
+                return get_string('invalidmap', 'datafield_vimipad');
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Store a value from an imported file.
+     *
+     * The import writes the entries one by one and cannot take any back. An entry whose map
+     * cannot be used gets none, and a message names it.
+     *
+     * @param int $recordid The new entry.
+     * @param string $value The value from the file.
+     * @param string $name The name of the field in a form (unused; single-value field).
+     * @return bool
+     */
+    public function update_content_import($recordid, $value, $name = '') {
+        if (!$this->can_store($value)) {
+            \core\notification::error(get_string('invalidmapimport', 'datafield_vimipad', (object) [
+                'field' => format_string($this->field->name), 'entry' => (int) $recordid,
+            ]));
+            $value = '';
+        }
+        return $this->update_content($recordid, $value);
+    }
+
+    /**
+     * Whether a value is empty or a map that this field accepts.
+     *
+     * @param mixed $value The value.
+     * @return bool
+     */
+    private function can_store($value): bool {
+        $value = self::normalise_value($value);
+        return $value === '' || \mod_vimipad\api\value::is_valid($value, $this->profile());
+    }
+
+    /**
+     * The profile that the maps in this field have.
+     *
+     * @return string
+     */
+    private function profile(): string {
+        global $DB;
+
+        // The import of entries knows no more than the name and the type of a field.
+        $this->field->param1 ??= $DB->get_field('data_fields', 'param1', ['id' => $this->field->id]);
+        return self::clamp_profile($this->field->param1);
     }
 
     /**
@@ -295,7 +358,7 @@ class data_field_vimipad extends data_field_base {
         $baseid = 'field_' . $this->field->id . '_r' . (int) $recordid;
         $inputid = $baseid . '_value';
         $containerid = $baseid . '_editor';
-        $profile = self::clamp_profile($this->field->param1);
+        $profile = $this->profile();
 
         // Read-only browse: no name (not submitted); the editor renders the map.
         $hidden = html_writer::empty_tag('input', [
@@ -395,7 +458,7 @@ class data_field_vimipad extends data_field_base {
         if ($normalised === '') {
             return '';
         }
-        \mod_vimipad\api\value::assert_valid($normalised, self::clamp_profile($this->field->param1));
+        \mod_vimipad\api\value::assert_valid($normalised, $this->profile());
         return $normalised;
     }
 

@@ -25,6 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['fieldtypelabel'] = 'ViMi Pad';
+$string['invalidmap'] = 'Das ist keine ViMi-Pad-Map, die dieses Feld annimmt. Es wurde nichts gespeichert.';
+$string['invalidmapimport'] = 'Der Eintrag {$a->entry} wurde ohne Map hinzugefügt: Der Wert für das Feld „{$a->field}“ ist keine ViMi-Pad-Map, die dieses Feld annimmt.';
 $string['mapsummary'] = 'Map mit {$a->nodes} Knoten und {$a->relations} Relation(en)';
 $string['noscript'] = 'Dieses Feld benötigt aktiviertes JavaScript, um die Map zu erstellen.';
 $string['pluginname'] = 'ViMi Pad';

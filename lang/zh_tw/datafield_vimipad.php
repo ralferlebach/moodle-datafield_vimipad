@@ -28,6 +28,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['fieldtypelabel'] = 'ViMi Pad';
+$string['invalidmap'] = '這不是此欄位接受的 ViMi Pad 圖。未儲存任何內容。';
+$string['invalidmapimport'] = '條目 {$a->entry} 已新增，但沒有圖：欄位「{$a->field}」的值不是此欄位接受的 ViMi Pad 圖。';
 $string['mapsummary'] = '包含 {$a->nodes} 個節點和 {$a->relations} 個關係的圖';
 $string['noscript'] = '此欄位需要啟用 JavaScript 才能建立圖。';
 $string['pluginname'] = 'ViMi Pad';
