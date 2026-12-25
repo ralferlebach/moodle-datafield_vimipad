@@ -6,6 +6,12 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.0-dev, build 2026122501
+
+### Build and tests
+- No known vulnerability of any level in the packages for testing. parse5 is at 8.1.1, so
+  that no exception is left. Findings of a lower level are named in the log. (#4)
+
 ## 1.1.0-dev, build 2026122402
 
 ### Changed
