@@ -6,6 +6,12 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.0-dev, build 2026122502
+
+### Build and tests
+- A pull request from development to main is tested with mod_vimipad as it is on
+  development. After the merge main is checked against main.
+
 ## 1.1.0-dev, build 2026122501
 
 ### Build and tests
