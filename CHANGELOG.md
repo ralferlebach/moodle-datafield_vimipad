@@ -6,6 +6,22 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.0, build 2026122800
+
+The first stable release after 1.0.0. The entries below, from "1.1.0-dev", say in detail what
+has changed since then. Needs mod_vimipad 2026122800.
+
+### Added
+- A switch between canvas and list, in the form and in entries. The list shows the map in
+  words, and everything can be done there with the keyboard. Until now a map could not be read
+  without seeing it.
+
+### Documentation
+- SECURITY.md promises a first response to a report within seven calendar days. (#4)
+
+### Build and tests
+- Checked once with the screen reader Orca. The same way is a browser story.
+
 ## 1.1.0-dev, build 2026122502
 
 ### Build and tests

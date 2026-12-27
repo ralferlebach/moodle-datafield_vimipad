@@ -51,6 +51,7 @@ describe('database field adapter', () => {
         expect(element.id).toBe('editor');
         expect(config).toMatchObject({
             value: '{"nodes":[]}', profile: 'flow', readonly: false, formconfig: {allowedshapes: ['rect']},
+            showViewToggle: true,
         });
         config.onChange('{"nodes":[1]}');
         expect(document.getElementById('value').value).toBe('{"nodes":[1]}');

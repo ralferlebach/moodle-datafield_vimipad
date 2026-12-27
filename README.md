@@ -1,7 +1,12 @@
 moodle-datafield_vimipad
 ========================
 
-[![Moodle Plugin CI (main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml?query=branch%3Amain) [![ViMi Pad: Database field](https://img.shields.io/badge/ViMi%20Pad-Database%20field-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
+[![Moodle Plugin CI](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml?query=branch%3Amain)
+[![MDL Shield](https://img.shields.io/endpoint?url=https%3A%2F%2Fmdlshield.com%2Fapi%2Fbadge%2Fdatafield_vimipad)](https://mdlshield.com/plugins/datafield_vimipad)
+[![Coverage Status](https://coveralls.io/repos/github/ralferlebach/moodle-datafield_vimipad/badge.svg?branch=main)](https://coveralls.io/github/ralferlebach/moodle-datafield_vimipad?branch=main)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18895/baseline)](https://www.bestpractices.dev/projects/18895)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18895/badge)](https://www.bestpractices.dev/projects/18895)
+[![ViMi Pad: Database field](https://img.shields.io/badge/ViMi%20Pad-Database%20field-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
 
 The ViMi Pad database field adds a knowledge map as a field type in the Database activity, so a map can be one column of a collection that participants build together.
 
