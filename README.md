@@ -1,7 +1,12 @@
 moodle-datafield_vimipad
 ========================
 
-[![Moodle Plugin CI](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-ci.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions?query=workflow%3A%22Moodle+Plugin+CI%22+branch%3Amain) [![ViMi Pad: Database field](https://img.shields.io/badge/ViMi%20Pad-Database%20field-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
+[![Moodle Plugin CI](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-datafield_vimipad/actions/workflows/moodle-release.yml?query=branch%3Amain)
+[![MDL Shield](https://img.shields.io/endpoint?url=https%3A%2F%2Fmdlshield.com%2Fapi%2Fbadge%2Fdatafield_vimipad)](https://mdlshield.com/plugins/datafield_vimipad)
+[![Coverage Status](https://coveralls.io/repos/github/ralferlebach/moodle-datafield_vimipad/badge.svg?branch=main)](https://coveralls.io/github/ralferlebach/moodle-datafield_vimipad?branch=main)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18895/baseline)](https://www.bestpractices.dev/projects/18895)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18895/badge)](https://www.bestpractices.dev/projects/18895)
+[![ViMi Pad: Database field](https://img.shields.io/badge/ViMi%20Pad-Database%20field-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
 
 The ViMi Pad database field adds a knowledge map as a field type in the Database activity, so a map can be one column of a collection that participants build together.
 
@@ -25,10 +30,22 @@ displayed and searched.
 Requirements
 ------------
 
-This plugin requires Moodle 4.5+
+This plugin requires Moodle 4.5 and supports Moodle 4.5 to 5.3, the range declared as `$plugin->supported` in version.php.
 
-It also requires the ViMi Pad activity, declared as a dependency in version.php and installed in the
-same version (currently 1.0.0 / 2026100500):
+These combinations are tested automatically for every release:
+
+| Moodle | PHP | Database |
+|---|---|---|
+| 4.5 | 8.2, 8.3 | MariaDB, PostgreSQL |
+| 5.0 | 8.2, 8.3 | PostgreSQL, MariaDB |
+| 5.1 | 8.3 | PostgreSQL, MariaDB |
+| 5.2 | 8.3 | PostgreSQL |
+| 5.3 | 8.3 | PostgreSQL |
+
+Other PHP versions that your Moodle release accepts may work, but are not tested here.
+
+It also requires the ViMi Pad activity, declared as a dependency in version.php. Install both from the same release:
+every build pins the activity build it was tested against:
 
 * **mod_vimipad (ViMi Pad)** - required dependency: the field embeds its editor and validates values through its map API\
   https://github.com/ralferlebach/moodle-mod_vimipad
@@ -95,6 +112,12 @@ concept it contains rather than only by its title.
 **Pitfall:** the diagram form is fixed once maps exist. Plan which form fits the collection before
 participants start, or add a second field rather than converting the first.
 
+**Pitfall:** on Moodle 4.5 the field has no icon in the Database activity's "Create a field" menu - the
+entry shows its name twice. Moodle 4.5 looks for that icon in mod_data's own pix folder rather than in the
+field type, and a plugin may not supply files there; Moodle 5.0 and later use the field's own icon. On a 4.5
+site, an administrator can add it as a site customisation by copying `pix/icon.svg` from this plugin to
+`$CFG->dataroot/pix_plugins/mod/data/field/vimipad.svg` and purging all caches.
+
 **Pitfall:** a Database activity needs its templates generated before fields appear in the list view.
 Moodle does this when you add the first field through the interface; a database built by script may
 need the templates generated explicitly.
@@ -116,6 +139,12 @@ https://github.com/ralferlebach/moodle-datafield_vimipad
 
 An overview of the whole plugin family is published at:
 https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/
+
+
+Security reports and contributions
+----------------------------------
+
+Please do not report a security problem in a public issue; see SECURITY.md. How to contribute a change, and which checks it has to pass, is described in CONTRIBUTING.md.
 
 
 Bug and problem reports / Support requests
@@ -158,7 +187,7 @@ This plugin is designed to be compatible with all currently supported versions o
 Translating this plugin
 -----------------------
 
-This Moodle plugin is provided with English and German language packs only. Translations into other languages must be managed through AMOS (https://lang.moodle.org), where they will become part of Moodle's official language pack.
+The released package of this plugin contains English only. The repository also keeps translations into 15 languages, for testing and as a starting point. Translations into other languages must be managed through AMOS (https://lang.moodle.org), where they will become part of Moodle's official language pack.
 
 As the plugin creator, we continue to maintain the German translation. For all other languages, we kindly ask you to contribute your translations directly in AMOS. These contributions will be reviewed by Moodle's official language pack maintainers before being included in the official repository.
 

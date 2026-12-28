@@ -28,6 +28,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['fieldtypelabel'] = 'ViMi Pad';
+$string['invalidmap'] = 'هذه ليست خريطة ViMi Pad التي يقبلها هذا الحقل. لم يتم حفظ أي شيء.';
+$string['invalidmapimport'] = 'تمت إضافة الإدخال {$a->entry} بدون خريطة: القيمة الخاصة بالحقل «{$a->field}» ليست خريطة ViMi Pad من النوع الذي يقبله هذا الحقل.';
 $string['mapsummary'] = 'خريطة تحتوي على {$a->nodes} عقدة و {$a->relations} علاقة';
 $string['noscript'] = 'يتطلب هذا الحقل تفعيل جافاسكربت لإنشاء الخريطة.';
 $string['pluginname'] = 'ViMi Pad';

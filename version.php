@@ -24,18 +24,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component    = 'datafield_vimipad';
-$plugin->version      = 2026100600;
-$plugin->requires     = 2024100700;   // Moodle 4.5.0 — hard minimum, mirrors mod_vimipad.
-$plugin->supported    = [405, 503];   // Tested on Moodle 4.5-5.3.
-$plugin->maturity     = MATURITY_STABLE;
-$plugin->release      = '1.0.0';
-
-// A ViMi Pad database field embeds the shared editor as the value of a database
-// activity entry. It reuses the public API (\mod_vimipad\profile\*) and the
-// embeddable editor; the map JSON is stored in core's {data_content} table via
-// a field-value adapter. The dependency is declared at the build that
-// introduced the public map-value API this field validates its values with.
-$plugin->dependencies = [
-    'mod_vimipad' => 2026100600,
-];
+$plugin->component = 'datafield_vimipad';
+$plugin->version = 2026122800;
+$plugin->release = '1.1.0';
+$plugin->maturity = MATURITY_STABLE;
+$plugin->requires = 2024100700; // Moodle 4.5.
+$plugin->supported = [405, 503];
+$plugin->dependencies = ['mod_vimipad' => 2026122800];

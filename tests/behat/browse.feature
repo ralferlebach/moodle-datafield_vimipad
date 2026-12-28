@@ -59,8 +59,7 @@ Feature: Browse database entries that contain a ViMi Pad field
       | data1    | student1 | {"profile":"conceptmap","nodes":[{"stableid":"a","label":"Water"}],"relations":[]} |
     When I am on the "Map bank" "data activity" page logged in as teacher1
     And I click on "Advanced search" "checkbox"
-    # The search input is rendered by display_search_field(), the very method
-    # whose absence used to take this page down.
+    # The search input is rendered by display_search_field().
     Then I should see "Map" in the "data_adv_form" "region"
     And I should not see "Call to undefined method"
 

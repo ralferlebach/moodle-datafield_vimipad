@@ -205,4 +205,23 @@ final class search_contract_test extends \advanced_testcase {
         $rendered = $field->display_browse_field($recordid, 'listtemplate');
         $this->assertStringContainsString('datafield_vimipad', $rendered);
     }
+
+    /**
+     * The search term comes from the address or from the search kept in the session, as
+     * plain text.
+     *
+     * @return void
+     */
+    public function test_search_term(): void {
+        $this->resetAfterTest();
+        [, $field] = $this->make_field();
+        $name = 'f_' . $field->field->id;
+        $_GET = $_POST = [];
+        $this->assertSame('', $field->parse_search_field());
+        $this->assertSame('', $field->parse_search_field([]));
+        $this->assertSame('Water', $field->parse_search_field([$name => 'Water']));
+        $_GET = [$name => 'Ice <script>'];
+        $this->assertSame('Ice ', $field->parse_search_field([$name => 'Water']));
+        $_GET = [];
+    }
 }

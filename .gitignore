@@ -24,3 +24,12 @@ tests/playwright/playwright-report/
 tests/playwright/.env
 tests/playwright/.env.sh
 tests/playwright/blob-report/
+
+# JavaScript unit tests: dependencies and coverage output.
+node_modules/
+coverage/
+.phpunit.result.cache
+*.log
+
+# Python byte code of the workflow scripts.
+__pycache__/
