@@ -6,6 +6,25 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.1.1, build 2026122900
+
+A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
+
+### Fixed
+- The settings of a field have the option "Required field". Until now a field could not be
+  made required, and one that was, from a preset or a backup, lost this when its settings were
+  saved. (#15)
+- A required field is not filled in by spaces.
+- The search finds the texts that people have written into their maps, with all characters. It
+  no longer finds the names that the stored format uses itself.
+- A search term with special characters is shown as it was typed.
+
+### Changed
+- The settings use a template, as the fields of Moodle do. `mod.html` is gone.
+
+### Build and tests
+- Updates of the test tools and the GitHub actions.
+
 ## 1.1.0, build 2026122800
 
 The first stable release after 1.0.0. The entries below, from "1.1.0-dev", say in detail what

@@ -122,7 +122,7 @@ final class search_contract_test extends \advanced_testcase {
     }
 
     /**
-     * generate_sql() produces a bound LIKE clause scoped to this field.
+     * generate_sql() finds the entry by a label, in this field only.
      *
      * @return void
      */
@@ -134,8 +134,8 @@ final class search_contract_test extends \advanced_testcase {
         [, $field, $recordid] = $this->make_field($map);
 
         [$sql, $params] = $field->generate_sql('c', 'Photosynthesis');
-        $this->assertStringContainsString('c.fieldid = ' . $field->field->id, $sql);
-        $this->assertNotEmpty($params, 'The clause must use bound parameters, not inlined values.');
+        $this->assertStringContainsString('c.fieldid = :', $sql);
+        $this->assertSame([(int) $field->field->id], array_values($params));
 
         // The clause really selects the entry whose map contains that label.
         $found = $DB->get_records_sql(
@@ -151,6 +151,55 @@ final class search_contract_test extends \advanced_testcase {
         // A term that appears nowhere finds nothing.
         [$sql, $params] = $field->generate_sql('c', 'no_such_label_xyz');
         $this->assertEmpty($DB->get_records_sql("SELECT c.recordid FROM {data_content} c WHERE {$sql}", $params));
+    }
+
+    /**
+     * What people have written finds their maps, however JSON writes it, and nothing else does.
+     *
+     * @return void
+     */
+    public function test_search_finds_texts_only(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $labels = [
+            'a<b & "c"', 'Größe ÄÖÜ', '水/氷 100%_', "back\\slash", 'path\\u0041', "it's 'quoted'", 'emoji 😀', 'null', 'O:1',
+        ];
+        $map = static fn(string $label, int $flags): string => json_encode([
+            'profile' => 'conceptmap',
+            'nodes' => [['stableid' => 'node_x', 'label' => 'Start', 'type' => 'rect', 'content' => 'A longer text']],
+            'relations' => [['stableid' => 'r', 'sourceid' => 'node_x', 'targetid' => 'node_x', 'label' => "to $label"]],
+            'containers' => [['stableid' => 'c', 'label' => 'Box']],
+        ], $flags);
+        [, $field, $recordid] = $this->make_field($map('Start', 0));
+        [, $other] = $this->make_field($map('Start', 0));
+        $find = function (string $term, ?\data_field_vimipad $in = null) use ($DB, $field): array {
+            [$sql, $params] = ($in ?? $field)->generate_sql('c', $term);
+            return array_map('intval', $DB->get_fieldset_sql("SELECT c.recordid FROM {data_content} c WHERE $sql", $params));
+        };
+        foreach ($labels as $label) {
+            // As PHP writes it, and as the editor does.
+            foreach ([0, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES] as $flags) {
+                $DB->set_field('data_content', 'content', $map($label, $flags), ['recordid' => $recordid]);
+                foreach ([$label, \core_text::substr($label, 1), "to $label", 'start', 'BOX', 'longer'] as $term) {
+                    $this->assertSame([(int) $recordid], $find($term), "$term, $flags");
+                }
+                if (preg_match('/[a-z]/i', $label)) {
+                    $this->assertSame([(int) $recordid], $find(strtoupper($label)), $label);
+                }
+                foreach (['stableid', 'node_x', 'profile', 'conceptmap', 'rect', '"', '{', '\\', 'u00'] as $term) {
+                    if (stripos("$label Start Box A longer text", $term) === false) {
+                        $this->assertSame([], $find($term), "$term in $label");
+                    }
+                }
+            }
+        }
+        $this->assertSame([(int) $recordid], $find('to'));
+        $this->assertCount(1, $find('to', $other));
+        $this->assertNotSame($find('to'), $find('to', $other));
+        foreach (['', 'text', '[1]', '{"nodes":5}', '{"nodes":[7,{"label":["to"]}]}', null] as $broken) {
+            $DB->set_field('data_content', 'content', $broken, ['recordid' => $recordid]);
+            $this->assertSame([], $find('to'), (string) $broken);
+        }
     }
 
     /**
@@ -207,8 +256,8 @@ final class search_contract_test extends \advanced_testcase {
     }
 
     /**
-     * The search term comes from the address or from the search kept in the session, as
-     * plain text.
+     * The search term comes from the address or from the search kept in the session, as it
+     * was typed, and is shown again like that.
      *
      * @return void
      */
@@ -220,8 +269,10 @@ final class search_contract_test extends \advanced_testcase {
         $this->assertSame('', $field->parse_search_field());
         $this->assertSame('', $field->parse_search_field([]));
         $this->assertSame('Water', $field->parse_search_field([$name => 'Water']));
-        $_GET = [$name => 'Ice <script>'];
-        $this->assertSame('Ice ', $field->parse_search_field([$name => 'Water']));
+        $_GET = [$name => ' a<b & "c" '];
+        $term = $field->parse_search_field([$name => 'Water']);
+        $this->assertSame('a<b & "c"', $term);
+        $this->assertStringContainsString('value="a&lt;b &amp; &quot;c&quot;"', $field->display_search_field($term));
         $_GET = [];
     }
 }

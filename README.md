@@ -109,6 +109,10 @@ In the entry form the embedded editor is live; in list and single view the same 
 read-only. Searching the field matches the text inside the map, so an entry can be found by a
 concept it contains rather than only by its title.
 
+**Pitfall:** this is what the field does in the advanced search. The simple search box above the entries
+belongs to the Database activity. It looks at stored values as they are, so words of the storage format
+find every map there.
+
 **Pitfall:** the diagram form is fixed once maps exist. Plan which form fits the collection before
 participants start, or add a second field rather than converting the first.
 

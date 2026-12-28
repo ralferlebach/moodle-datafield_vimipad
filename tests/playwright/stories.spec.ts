@@ -210,7 +210,13 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
     test('S6 - an entry keeps its map through reopening, search and editing', async ({browser}) => {
         test.setTimeout(120_000);
         const page = await (await browser.newContext()).newPage();
-        const label = 'Zürich ' + Date.now();
+        // Whatever a learner writes, it is text for those who read it and search for it.
+        const label = 'Zürich <img src="x" onerror="window.vimiattack = 1"> & "a<b" ' + Date.now();
+        const harmless = async (p: Page) => {
+            await expect(node(p, label)).toBeVisible({timeout: 30_000});
+            await expect(p.locator('img[src="x"]')).toHaveCount(0);
+            expect(await p.evaluate(() => (window as unknown as {vimiattack?: number}).vimiattack)).toBeUndefined();
+        };
         await openEntryForm(page);
         await addConcept(page, label);
         const value = page.locator(`#field_${env.fieldId}_value`);
@@ -233,6 +239,7 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
         await expect(node(page, label)).toBeVisible({timeout: 30_000});
         const reopened = JSON.parse(await value.inputValue());
         expect(reopened.nodes).toEqual(drawn.nodes);
+        await harmless(page);
         expect(JSON.parse(reopened.layoutjson)).toEqual(JSON.parse(drawn.layoutjson));
         await addConcept(page, 'Second thought');
         await page.getByRole('button', {name: 'Save', exact: true}).click();
@@ -246,8 +253,14 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
         await other.goto(search(label));
         await expect(other.locator(`#field_${env.fieldId}_r${rid}_editor`)).toHaveCount(1);
         await expect(other.locator('.datafield_vimipad_browse')).toHaveCount(1);
-        await other.goto(search('nothing like this'));
-        await expect(other.locator('.datafield_vimipad_browse')).toHaveCount(0);
+        // A map in a list is only drawn when it comes into view.
+        await other.locator(`#field_${env.fieldId}_r${rid}_editor`).scrollIntoViewIfNeeded();
+        await harmless(other);
+        // Neither other words nor the names of the format itself find it.
+        for (const term of ['nothing like this', 'stableid']) {
+            await other.goto(search(term));
+            await expect(other.locator('.datafield_vimipad_browse')).toHaveCount(0);
+        }
         // Somebody else's entry cannot be opened for editing.
         await other.goto(edit);
         await expect(other.locator('.datafield_vimipad_editor')).toHaveCount(0);
