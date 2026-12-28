@@ -21,6 +21,7 @@ has changed since then. Needs mod_vimipad 2026122800.
 
 ### Build and tests
 - Checked once with the screen reader Orca. The same way is a browser story.
+- The browser stories read a stored map in the list as well, where nothing can be changed.
 
 ## 1.1.0-dev, build 2026122502
 

@@ -83,6 +83,17 @@ test.describe('datafield_vimipad - Student stories', () => {
         await expect(map.locator('.vimipad-canvas-node')).toHaveCount(2);
         await expect(map).toContainText('is a');
         await expect(map.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
+
+        // The list says the same in words and offers no way to change it either.
+        const value = page.locator(`#field_${env.fieldId}_r${env.recordId}_value`);
+        const stored = await value.inputValue();
+        await map.getByRole('button', {name: 'List', exact: true}).click();
+        const list = map.locator('.vimipad-listview');
+        await expect(list.locator('.vimipad-node-chips li')).toHaveText(['Cat', 'Animal']);
+        await expect(list.getByRole('row', {name: /Cat is a Animal/})).toHaveCount(1);
+        await expect(list.getByRole('button', {disabled: false})).toHaveCount(0);
+        await expect(list.getByRole('button', {name: /concept/i})).toHaveCount(0);
+        await expect(value).toHaveValue(stored);
         // The value is there to be shown, not to be submitted.
         await expect(page.locator(`#field_${env.fieldId}_r${env.recordId}_value`)).not.toHaveAttribute('name');
     });

@@ -60,7 +60,7 @@ export const init = (containerId, inputId, profile, formconfigJson, readonly) =>
                 profile: profile,
                 readonly: readonly === true,
                 formconfig: formconfig,
-                // The list is how the map is read and edited without seeing it.
+                // Without the list the map could not be read by a screen reader.
                 showViewToggle: true,
                 getString: (key) => {
                     const store = window.M && window.M.str && window.M.str.mod_vimipad;
