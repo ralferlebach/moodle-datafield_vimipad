@@ -217,6 +217,9 @@ final class required_test extends \advanced_testcase {
     public function test_entries(): void {
         global $DB;
         $nothing = ['', ' ', "\t", " \r\n ", [], [''], null];
+        // What the editor leaves when everything has been deleted again.
+        $emptied = '{"profile":"mindmap","revision":3,"nodes":[],"relations":[],"containers":[],"layoutjson":""}';
+        array_push($nothing, $emptied, json_decode($emptied), '{"profile":"mindmap"}');
         $broken = ['x', '[]', '{}', ['a' => ['b' => 1]], [[1]], substr(self::MAP, 1), str_replace('mindmap', 'tree', self::MAP)];
         [$map, $text] = $this->fields(true);
         $entry = $this->add($map, self::MAP, [$text->id => 'Text'])['newentryid'];

@@ -221,14 +221,25 @@ class data_field_vimipad extends data_field_base {
     /**
      * Whether there is something in the field, for the check of required fields.
      *
-     * It is what would be stored that counts: a few spaces are no map.
+     * It is what would be stored that counts: a few spaces are no map, and neither is one
+     * whose last concept has been deleted.
      *
      * @param mixed $value The submitted value.
      * @param string $name The name of the field in the form (unused; single-value field).
      * @return bool
      */
     public function notemptyfield($value, $name) {
-        return self::normalise_value($value) !== '';
+        $value = self::normalise_value($value);
+        $map = json_decode($value, true);
+        if (!is_array($map) || !isset($map['profile'])) {
+            return $value !== '';
+        }
+        foreach (['nodes', 'relations', 'containers'] as $kind) {
+            if (($map[$kind] ?? []) !== []) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -6,7 +6,7 @@ semantic-ish plain patch numbering.
 
 
 
-## 1.1.1, build 2026122900
+## 1.1.1, build 2026122901
 
 A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
 
@@ -14,7 +14,8 @@ A maintenance release after an external review. Works with mod_vimipad from buil
 - The settings of a field have the option "Required field". Until now a field could not be
   made required, and one that was, from a preset or a backup, lost this when its settings were
   saved. (#15)
-- A required field is not filled in by spaces.
+- A required field is not filled in by spaces, nor by a map from which everything has been
+  deleted again.
 - The search finds the texts that people have written into their maps, with all characters. It
   no longer finds the names that the stored format uses itself.
 - A search term with special characters is shown as it was typed.
