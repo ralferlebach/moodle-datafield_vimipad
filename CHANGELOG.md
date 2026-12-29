@@ -6,6 +6,14 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2026122906
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Documentation
+- tests/load/README.md has figures for the list of entries. Nothing had to be changed: the first map can be used
+  after about a second, with 50 of the largest maps as well. (#17)
+
 ## 1.2.0-dev, build 2026122905
 
 No changes to the plugin itself. A state for development, not for real use.

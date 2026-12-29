@@ -40,6 +40,23 @@ watch if the list view ever moves to summaries with lazy detail.
 | `datafield_vimipad_login_errors` | zero tolerance: a failed login is a defect |
 | `datafield_vimipad_http_errors` | zero tolerance: a non-200 is a defect |
 
+## Figures for the list of entries (2026-12-29, #17)
+
+Moodle 4.5.17, PHP 8.3, PostgreSQL 16, Chromium, everything on one computer, so without the time a network takes.
+A fixture of 100 entries for each size of map, made with `seed_large.php`. "Usable" is when the first map is drawn.
+
+| Concepts per map | Entries shown | Page | Reads | Memory on the server | Usable after |
+|---|---|---|---|---|---|
+| 10 | 10 / 50 / 100 | 0.2 / 0.5 / 0.9 MB | 90 / 168 / 268 | 7 / 7 / 8 MB | 0.4 / 0.4 / 0.6 s |
+| 100 | 10 / 50 / 100 | 0.5 / 1.6 / 2.9 MB | 88 / 168 / 268 | 7 / 8 / 11 MB | 0.4 / 0.5 / 0.7 s |
+| 1000 (the limit) | 10 / 50 | 2.5 / 11.9 MB | 97 / 168 | 10 / 28 MB | 0.7 / 1.1 s |
+| 10 / 100 / 1000 | single view | 0.2 / 0.2 / 0.4 MB | 58 | 7 / 7 / 8 MB | 0.3 / 0.4 / 0.5 s |
+
+Only maps near the visible part of the page are drawn, 3 of 50 here, and the others when somebody scrolls to them
+(0.1 to 0.5 s). The page grows with the maps, the time hardly does. So the maps stay in the page: fetching each one
+separately would cost a request and a check of rights for every entry, to save something that only shows with many
+maps of the largest kind. Moodle shows 10 entries unless somebody asks for more.
+
 ## Not part of CI
 
 These runs need a live, seeded site and create courses, users and database
