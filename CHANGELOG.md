@@ -6,7 +6,7 @@ semantic-ish plain patch numbering.
 
 
 
-## 1.1.1, build 2026122901
+## 1.1.1, build 2026122904
 
 A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
 
@@ -18,12 +18,15 @@ A maintenance release after an external review. Works with mod_vimipad from buil
   deleted again.
 - The search finds the texts that people have written into their maps, with all characters. It
   no longer finds the names that the stored format uses itself.
+- The import of a file with entries names those that got no map although the field is required. It
+  adds them all the same, as it does for the fields of Moodle.
 - A search term with special characters is shown as it was typed.
 
 ### Changed
 - The settings use a template, as the fields of Moodle do. `mod.html` is gone.
 
 ### Build and tests
+- The form for entries is tested with a required map, in PHPUnit and as a browser story.
 - Updates of the test tools and the GitHub actions.
 
 ## 1.1.0, build 2026122800

@@ -109,6 +109,10 @@ In the entry form the embedded editor is live; in list and single view the same 
 read-only. Searching the field matches the text inside the map, so an entry can be found by a
 concept it contains rather than only by its title.
 
+If the field is required, the entry form refuses an entry without a map, and so do the web services.
+The import of entries from a file adds every line, as it does for the fields of Moodle; a message names
+the entries that got no map.
+
 **Pitfall:** this is what the field does in the advanced search. The simple search box above the entries
 belongs to the Database activity. It looks at stored values as they are, so words of the storage format
 find every map there.

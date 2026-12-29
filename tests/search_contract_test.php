@@ -275,4 +275,31 @@ final class search_contract_test extends \advanced_testcase {
         $this->assertStringContainsString('value="a&lt;b &amp; &quot;c&quot;"', $field->display_search_field($term));
         $_GET = [];
     }
+
+    /**
+     * A label is found with any sign in it, however the map was written, and nothing else is.
+     */
+    public function test_signs_in_a_label(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $searches = [
+            'say "hi"' => ['y "H', 'say "', 'sayhi'], 'a\\b' => ['A\\B', '\\', 'a\\\\b'], 'a/b' => ['A/b', '/', 'a//b'],
+            '100 % _x' => ['0 % _X', '%', '%%'], 'ZÖLLE' => ['zölle', 'ölLe', 'zoelle'], 'a<b & c' => ['<B &', 'b & c', '&amp;'],
+            '水 water' => ['水 W', '水', '火'], 'back\\u0041' => ['\\u0041', 'K\\u', 'backA'],
+        ];
+        foreach ($searches as $label => [$first, $second, $none]) {
+            foreach ([0, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES] as $flags) {
+                $map = ['profile' => 'conceptmap', 'nodes' => [['stableid' => 'a', 'label' => $label]], 'relations' => []];
+                [, $field] = $this->make_field(json_encode($map, $flags));
+                foreach ([$label => 1, $first => 1, $second => 1, $none => 0] as $term => $count) {
+                    [$sql, $params] = $field->generate_sql('c', (string) $term);
+                    $this->assertSame(
+                        $count,
+                        $DB->count_records_sql("SELECT COUNT(1) FROM {data_content} c WHERE $sql", $params),
+                        "$term in $label"
+                    );
+                }
+            }
+        }
+    }
 }

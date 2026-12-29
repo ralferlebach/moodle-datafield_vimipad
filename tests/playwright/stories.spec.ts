@@ -267,4 +267,44 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
         await other.context().close();
         await page.context().close();
     });
+
+    // Where every entry needs a map, one whose last concept has been deleted again is none. The
+    // form comes back with everything else that was typed, and the stored entry stays as it is.
+    test('S7 - a required map cannot be left empty, in a new entry or later', async ({page}) => {
+        await login(page, env.baseURL, env.student);
+        const form = `${env.baseURL}/mod/data/edit.php?d=${env.required.id}&lang=en`;
+        const title = page.locator(`[name="field_${env.required.title}"]`);
+        const value = page.locator(`#field_${env.required.map}_value`);
+        const removeAll = async() => {
+            await page.getByRole('button', {name: 'List', exact: true}).click();
+            await page.getByRole('button', {name: /^Delete concept/}).first().click();
+            await expect.poll(async() => JSON.parse(await value.inputValue()).nodes).toEqual([]);
+            await page.getByRole('button', {name: 'Canvas', exact: true}).click();
+        };
+        const save = () => page.getByRole('button', {name: 'Save', exact: true}).click();
+        await page.goto(form);
+        await title.fill('First & "best"');
+        await addConcept(page, 'Short-lived');
+        await expect(node(page, 'Short-lived')).toBeVisible();
+        await removeAll();
+        await save();
+        await expect(page.locator('body')).toContainText('You must supply a value here.');
+        await expect(title).toHaveValue('First & "best"');
+        await addConcept(page, 'Permanent');
+        await save();
+        await expect(page).toHaveURL(/view\.php/);
+        await expect(node(page, 'Permanent')).toBeVisible({timeout: 30_000});
+        const rid = /rid=(\d+)/.exec(page.url())![1];
+
+        await page.goto(`${form}&rid=${rid}`);
+        await expect(node(page, 'Permanent')).toBeVisible({timeout: 30_000});
+        await title.fill('Second');
+        await removeAll();
+        await save();
+        await expect(page.locator('body')).toContainText('You must supply a value here.');
+        await expect(title).toHaveValue('Second');
+        await page.goto(`${env.baseURL}/mod/data/view.php?d=${env.required.id}&rid=${rid}&lang=en`);
+        await expect(node(page, 'Permanent')).toBeVisible({timeout: 30_000});
+        await expect(page.locator('#region-main')).toContainText('First & "best"');
+    });
 });

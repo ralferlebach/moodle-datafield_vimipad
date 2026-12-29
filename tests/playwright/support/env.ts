@@ -31,6 +31,8 @@ export interface DatafieldEnv {
     other: TestUser;
     /** The ViMi Pad field and the entry the seed created with it. */
     fieldId: string;
+    /** A database in which every entry needs a map, with the ids of its two fields. */
+    required: {id: string; map: string; title: string};
     recordId: string;
 }
 
@@ -59,6 +61,11 @@ export function readEnv(): DatafieldEnv {
         },
         other: {username: need('VIMIDATAFIELD_OTHER'), password: need('VIMIDATAFIELD_OTHER_PASS'), fullname: 'Ola Other'},
         fieldId: need('VIMIDATAFIELD_FIELD_ID'),
+        required: {
+            id: need('VIMIDATAFIELD_REQUIRED_ID'),
+            map: need('VIMIDATAFIELD_REQUIRED_MAP'),
+            title: need('VIMIDATAFIELD_REQUIRED_TITLE'),
+        },
         recordId: need('VIMIDATAFIELD_RECORD_ID'),
         student: {
             username: need('VIMIDATAFIELD_STUDENT'),

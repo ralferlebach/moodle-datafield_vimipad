@@ -245,8 +245,9 @@ class data_field_vimipad extends data_field_base {
     /**
      * Store a value from an imported file.
      *
-     * The import writes the entries one by one and cannot take any back. An entry whose map
-     * cannot be used gets none, and a message names it.
+     * The import writes the entries one by one and cannot take any back, whatever is required
+     * for them. An entry whose map cannot be used gets none, and a message names it. So does one
+     * without a map where there has to be one.
      *
      * @param int $recordid The new entry.
      * @param string $value The value from the file.
@@ -254,7 +255,7 @@ class data_field_vimipad extends data_field_base {
      * @return bool
      */
     public function update_content_import($recordid, $value, $name = '') {
-        if (!$this->can_store($value)) {
+        if (!$this->can_store($value) || ($this->is_required() && !$this->notemptyfield($value, $name))) {
             \core\notification::error(get_string('invalidmapimport', 'datafield_vimipad', (object) [
                 'field' => format_string($this->field->name), 'entry' => (int) $recordid,
             ]));
@@ -275,6 +276,19 @@ class data_field_vimipad extends data_field_base {
     }
 
     /**
+     * Whether every entry needs a map.
+     *
+     * @return bool
+     */
+    private function is_required(): bool {
+        global $DB;
+
+        // The import of entries knows no more than the name and the type of a field.
+        $this->field->required ??= $DB->get_field('data_fields', 'required', ['id' => $this->field->id]);
+        return !empty($this->field->required);
+    }
+
+    /**
      * The profile that the maps in this field have.
      *
      * @return string
@@ -282,7 +296,7 @@ class data_field_vimipad extends data_field_base {
     private function profile(): string {
         global $DB;
 
-        // The import of entries knows no more than the name and the type of a field.
+        // See is_required().
         $this->field->param1 ??= $DB->get_field('data_fields', 'param1', ['id' => $this->field->id]);
         return self::clamp_profile($this->field->param1);
     }
@@ -410,8 +424,11 @@ class data_field_vimipad extends data_field_base {
         $where = [];
         $params = ['fieldid' => $this->field->id];
         foreach (array_unique($patterns) as $number => $pattern) {
+            // A backslash is part of the text here. For other letters than those from A to Z it is up to
+            // the database whether it knows their other case, so they are left open.
+            $pattern = $DB->sql_like_escape(str_replace('\\', '\\\\', $pattern));
             $where[] = $DB->sql_like('content', ":pattern$number", false);
-            $params["pattern$number"] = '%' . $DB->sql_like_escape($pattern) . '%';
+            $params["pattern$number"] = '%' . preg_replace('/[^\x00-\x7F]+/', '%', $pattern) . '%';
         }
         return $DB->get_recordset_select(
             'data_content',

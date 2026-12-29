@@ -55,13 +55,14 @@ final class required_test extends \advanced_testcase {
     }
 
     /**
-     * Open Moodle's page for the fields of the database.
+     * Open one of Moodle's pages for the database.
      *
      * @param array $params What is in the address, or what the form sends.
      * @param bool $post Whether it is the form.
-     * @return string What it prints.
+     * @param string $name The page: the one for the fields, or edit.php for an entry.
+     * @return string What it prints, or nothing if it leads to another page.
      */
-    private function page(array $params, bool $post = false): string {
+    private function page(array $params, bool $post = false, string $name = 'field.php'): string {
         global $CFG, $OUTPUT, $PAGE;
         $params += ['sesskey' => sesskey()];
         [$_GET, $_POST] = $post ? [[], $params] : [$params, []];
@@ -76,7 +77,7 @@ final class required_test extends \advanced_testcase {
             \Closure::bind(static function (string $vimipage): void {
                 global $CFG, $COURSE, $DB, $OUTPUT, $PAGE, $SESSION, $SITE, $USER;
                 include($vimipage);
-            }, null, null)($CFG->dirroot . '/mod/data/field.php');
+            }, null, null)($CFG->dirroot . '/mod/data/' . $name);
             return ob_get_contents();
         } catch (\moodle_exception $e) {
             if ($e->errorcode === 'redirecterrordetected') {
@@ -252,6 +253,84 @@ final class required_test extends \advanced_testcase {
             $id = $this->add($map, $value)['newentryid'];
             $content = $DB->get_field('data_content', 'content', ['recordid' => $id, 'fieldid' => $map->id]);
             $this->assertEquals(json_decode(self::MAP), json_decode($content));
+        }
+    }
+
+    /**
+     * The form for an entry: it comes back with the reason and with what was typed, and nothing has
+     * been stored, until there is a map.
+     */
+    public function test_form(): void {
+        global $DB;
+        [$map, $text] = $this->fields(true);
+        $emptied = '{"profile":"mindmap","layoutjson":"","revision":3,"nodes":[],"relations":[],"containers":[]}';
+        $this->setUser($this->getDataGenerator()->create_and_enrol($this->course, 'student'));
+        $send = fn(int $entry, string $value, string $other): string => $this->page([
+            'd' => $this->data->id, 'rid' => $entry, "field_$map->id" => $value, "field_$text->id" => $other,
+            'saveandview' => 'Save',
+        ], true, 'edit.php');
+        $stored = fn(): array => [$DB->get_records('data_records'), $DB->get_records('data_content')];
+        $texts = fn(int $entry): array => $DB->get_records_menu('data_content', ['recordid' => $entry], '', 'fieldid, content');
+        $refused = [
+            [$emptied, 'errormustsupplyvalue', 'data'], ['', 'errormustsupplyvalue', 'data'],
+            [" \n", 'errormustsupplyvalue', 'data'],
+            ['{"nodes":', 'invalidmap', 'datafield_vimipad'],
+        ];
+        $entry = 0;
+        foreach (['Text & more', 'Changed'] as $other) {
+            // First a new entry, then the same one again.
+            $before = $stored();
+            foreach ($refused as [$value, $message, $component]) {
+                $page = $send($entry, $value, $other);
+                $this->assertStringContainsString(get_string($message, $component), $page, $value);
+                $this->assertStringContainsString(s($other), $page);
+                $this->assertStringContainsString('name="field_' . $map->id . '" value="' . s($value) . '"', $page);
+                $this->assertEquals($before, $stored(), $value);
+            }
+            $this->assertSame('', $send($entry, self::MAP, $other));
+            $entry = (int) $DB->get_field('data_records', 'id', []);
+            $this->assertEquals([$map->id => self::MAP, $text->id => $other], $texts($entry));
+        }
+        // Where it is optional, a map can be emptied again.
+        $DB->set_field('data_fields', 'required', 0, ['id' => $map->id]);
+        $this->assertSame('', $send($entry, $emptied, 'Changed'));
+        $this->assertEquals([$map->id => $emptied, $text->id => 'Changed'], $texts($entry));
+    }
+
+    /**
+     * The import of a file adds every line, as it does for the fields of Moodle, required or not.
+     * An entry without a map is named where one is required.
+     */
+    public function test_import_from_a_file(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/csvlib.class.php');
+        $emptied = '{"profile":"mindmap","nodes":[],"relations":[]}';
+        foreach ([1 => [1, 2, 3, 4], 0 => [4]] as $required => $named) {
+            [$map] = $this->fields(true);
+            $DB->set_field('data_fields', 'required', $required, ['id' => $map->id]);
+            $DB->set_field('data_fields', 'required', 1, ['dataid' => $this->data->id, 'type' => 'text']);
+            \core\notification::fetch();
+            $lines = 'vimipad,text';
+            foreach ([self::MAP, '', '  ', $emptied, 'no map'] as $value) {
+                $lines .= "\n\"" . str_replace('"', '""', $value) . '",';
+            }
+            $file = make_request_directory() . '/entries.csv';
+            file_put_contents($file, $lines);
+            (new \mod_data\local\importer\csv_entries_importer($file, 'entries.csv'))
+                ->import_csv(get_coursemodule_from_id('data', $this->data->cmid), $this->data, 'UTF-8', 'comma');
+            $entries = array_keys($DB->get_records('data_records', ['dataid' => $this->data->id], 'id'));
+            $this->assertCount(5, $entries);
+            $maps = array_values($DB->get_records_menu('data_content', ['fieldid' => $map->id], 'recordid', 'id, content'));
+            $this->assertSame([self::MAP, '', '', $required ? '' : $emptied, ''], $maps);
+            $expected = array_map(fn(int $line): string => get_string('invalidmapimport', 'datafield_vimipad', (object) [
+                'field' => 'vimipad', 'entry' => $entries[$line],
+            ]), $named);
+            $messages = array_map(fn($message): string => $message->get_message(), \core\notification::fetch());
+            $this->assertSame($expected, array_values(array_filter(
+                $messages,
+                fn(string $message): bool => str_contains($message, 'without a map')
+            )));
+            $this->data = $this->getDataGenerator()->create_module('data', ['course' => $this->course->id]);
         }
     }
 

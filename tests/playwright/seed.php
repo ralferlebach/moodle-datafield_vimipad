@@ -127,10 +127,30 @@ $DB->insert_record('data_content', (object) ['fieldid' => $fieldid, 'recordid' =
 
 $datapath = '/mod/data/view.php?id=' . $datacmid;
 
+// Another one, in which every entry needs a map.
+$required = add_moduleinfo((object) [
+    'modulename' => 'data', 'module' => $module->id, 'course' => $course->id, 'section' => 1,
+    'visible' => 1, 'name' => 'Maps only', 'intro' => '', 'introformat' => FORMAT_HTML,
+], $course);
+$requiredfields = [];
+foreach (['vimipad' => 'Map', 'text' => 'Title'] as $type => $name) {
+    $requiredfields[$type] = (int) $DB->insert_record('data_fields', (object) [
+        'dataid' => $required->instance, 'type' => $type, 'name' => $name, 'description' => '',
+        'param1' => $type === 'vimipad' ? 'conceptmap' : '', 'required' => (int) ($type === 'vimipad'),
+    ]);
+}
+$requiredrecord = $DB->get_record('data', ['id' => $required->instance], '*', MUST_EXIST);
+foreach (['listtemplate', 'singletemplate', 'addtemplate'] as $template) {
+    data_generate_default_template($requiredrecord, $template, 0, false, true);
+}
+
 echo "export VIMIDATAFIELD_BASE_URL='{$CFG->wwwroot}'\n";
 echo "export VIMIDATAFIELD_DATA_PATH='{$datapath}'\n";
 echo "export VIMIDATAFIELD_DATA_CMID='{$datacmid}'\n";
 echo "export VIMIDATAFIELD_DATA_ID='{$dataid}'\n";
+echo "export VIMIDATAFIELD_REQUIRED_ID='{$required->instance}'\n";
+echo "export VIMIDATAFIELD_REQUIRED_MAP='{$requiredfields['vimipad']}'\n";
+echo "export VIMIDATAFIELD_REQUIRED_TITLE='{$requiredfields['text']}'\n";
 echo "export VIMIDATAFIELD_TEACHER='{$teacher->username}'\n";
 echo "export VIMIDATAFIELD_TEACHER_PASS='Vimi!df_T1'\n";
 echo "export VIMIDATAFIELD_TEACHER_NAME='Tay Teacher'\n";
