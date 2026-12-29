@@ -15,8 +15,8 @@
 
 /**
  * User-story browser tests for datafield_vimipad, grouped by role. Each test
- * records a video on every run - see playwright.config.ts. Stories are specified
- * in ViMi_User_Stories.md. Requires a seeded, running site (see seed.php).
+ * records a video on every run - see playwright.config.ts. Requires a seeded,
+ * running site (see seed.php).
  */
 
 import {test, expect, Page} from '@playwright/test';

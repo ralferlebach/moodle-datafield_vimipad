@@ -6,6 +6,17 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2026122907
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Build and tests
+- A test for the list as it is shown: after a change of the group and while an entry waits for approval it has the maps
+  that somebody may see at this moment. (#17)
+
+### Documentation
+- tests/load/README.md also has the figures for 100 of the largest maps, for the time on the server and for a search. (#17)
+
 ## 1.2.0-dev, build 2026122906
 
 No changes to the plugin itself. A state for development, not for real use.

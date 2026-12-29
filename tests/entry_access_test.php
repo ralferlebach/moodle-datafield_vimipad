@@ -193,6 +193,54 @@ final class entry_access_test extends \advanced_testcase {
     }
 
     /**
+     * The list, as it is shown, has the maps of the entries that somebody may see at this moment: others after
+     * a change of the group, and none that waits for approval.
+     */
+    public function test_list_after_a_change(): void {
+        $this->prepare(['approval' => 1]);
+        $lists = function (string $who): array {
+            global $DB;
+            $this->setUser($this->people[$who]);
+            $answer = \mod_data_external::get_entries($this->data->id, 0, true);
+            // The maps are in the page as values of the editor, once for each entry.
+            preg_match_all('/<input[^>]* id="field_\d+_r(\d+)_value"[^>]* value="([^"]*)"/', $answer['listviewcontents'], $found);
+            $maps = array_combine($found[1], array_map(static fn($map) => html_entity_decode($map, ENT_QUOTES), $found[2]));
+            $names = array_flip($this->entries);
+            foreach ($maps as $id => $map) {
+                $this->assertSame($DB->get_field('data_content', 'content', [
+                    'recordid' => $id, 'fieldid' => $this->fields['map']->field->id,
+                ]), $map);
+            }
+            $this->assertSame(count($maps), substr_count($answer['listviewcontents'], 'Map of '));
+            $owners = array_map(static fn($id) => $names[$id], array_keys($maps));
+            sort($owners);
+            return $owners;
+        };
+        // Nothing is approved yet, so everybody has their own only.
+        $this->assertSame([['Ann'], ['Ben'], ['Cem']], [$lists('Ann'), $lists('Ben'), $lists('Cem')]);
+        $this->assertSame(['Ann', 'Ben', 'Cem'], $lists('Teacher'));
+        foreach (['Ben', 'Cem'] as $owner) {
+            $this->setUser($this->people['Teacher']);
+            \mod_data_external::approve_entry($this->entries[$owner]);
+        }
+        $this->assertSame([['Ann', 'Ben'], ['Ben'], ['Cem']], [$lists('Ann'), $lists('Ben'), $lists('Cem')]);
+
+        // Ann moves to the group of Cem. Her entry stays in the group in which she made it.
+        [$first, $second] = array_values(array_map('current', [
+            groups_get_user_groups($this->course->id, $this->people['Ben']->id),
+            groups_get_user_groups($this->course->id, $this->people['Cem']->id),
+        ]));
+        groups_remove_member($first[0], $this->people['Ann']->id);
+        groups_add_member($second[0], $this->people['Ann']->id);
+        $this->assertSame([['Cem'], ['Ben'], ['Cem']], [$lists('Ann'), $lists('Ben'), $lists('Cem')]);
+
+        // An approval that is taken back counts at once.
+        $this->setUser($this->people['Teacher']);
+        \mod_data_external::approve_entry($this->entries['Cem'], false);
+        $this->assertSame([[], ['Cem']], [$lists('Ann'), $lists('Cem')]);
+    }
+
+    /**
      * A field takes maps for the entries of its own database only, and an entry takes no
      * field of another one.
      */

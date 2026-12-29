@@ -45,17 +45,19 @@ watch if the list view ever moves to summaries with lazy detail.
 Moodle 4.5.17, PHP 8.3, PostgreSQL 16, Chromium, everything on one computer, so without the time a network takes.
 A fixture of 100 entries for each size of map, made with `seed_large.php`. "Usable" is when the first map is drawn.
 
-| Concepts per map | Entries shown | Page | Reads | Memory on the server | Usable after |
-|---|---|---|---|---|---|
-| 10 | 10 / 50 / 100 | 0.2 / 0.5 / 0.9 MB | 90 / 168 / 268 | 7 / 7 / 8 MB | 0.4 / 0.4 / 0.6 s |
-| 100 | 10 / 50 / 100 | 0.5 / 1.6 / 2.9 MB | 88 / 168 / 268 | 7 / 8 / 11 MB | 0.4 / 0.5 / 0.7 s |
-| 1000 (the limit) | 10 / 50 | 2.5 / 11.9 MB | 97 / 168 | 10 / 28 MB | 0.7 / 1.1 s |
-| 10 / 100 / 1000 | single view | 0.2 / 0.2 / 0.4 MB | 58 | 7 / 7 / 8 MB | 0.3 / 0.4 / 0.5 s |
+| Concepts per map | Shown | Page | Reads | Server | Memory on the server | Usable after |
+|---|---|---|---|---|---|---|
+| 10 | list of 10 / 50 / 100 | 0.2 / 0.5 / 0.9 MB | 87 / 167 / 267 | 0.15 / 0.26 / 0.39 s | 7 / 7 / 8 MB | 0.4 / 0.4 / 1.1 s |
+| 100 | list of 10 / 50 / 100 | 0.4 / 1.5 / 2.9 MB | 87 / 167 / 267 | 0.20 / 0.28 / 0.38 s | 7 / 8 / 11 MB | 0.4 / 0.5 / 1.0 s |
+| 1000 (the limit) | list of 10 / 50 / 100 | 2.5 / 11.9 / 23.7 MB | 87 / 167 / 267 | 0.23 / 0.41 / 0.70 s | 10 / 28 / 51 MB | 0.6 / 1.1 / 1.5 s |
+| 10 / 100 / 1000 | search, 10 found | 0.2 / 0.4 / 2.5 MB | 87 | 0.14 / 0.17 / 0.31 s | 7 / 7 / 10 MB | 0.3 / 0.3 / 0.6 s |
+| 10 / 100 / 1000 | single view | 0.2 / 0.2 / 0.4 MB | 59 | 0.12 / 0.12 / 0.12 s | 6 / 6 / 8 MB | 0.3 / 0.3 / 0.5 s |
 
 Only maps near the visible part of the page are drawn, 3 of 50 here, and the others when somebody scrolls to them
-(0.1 to 0.5 s). The page grows with the maps, the time hardly does. So the maps stay in the page: fetching each one
-separately would cost a request and a check of rights for every entry, to save something that only shows with many
-maps of the largest kind. Moodle shows 10 entries unless somebody asks for more.
+(0.1 to 0.5 s). The page grows with the maps, the work hardly does. Over a network the size counts as well: without
+compression, 10 MB take about 1.6 seconds at 50 Mbit/s. That matters only for many maps of the largest kind, and Moodle
+shows 10 entries unless somebody asks for more. So the maps stay in the page: fetching each one separately would cost
+a request and a check of rights for every entry.
 
 ## Not part of CI
 
