@@ -50,7 +50,7 @@ describe('database field adapter', () => {
         const [element, config] = mountValue.mock.calls[0];
         expect(element.id).toBe('editor');
         expect(config).toMatchObject({
-            value: '{"nodes":[]}', profile: 'flow', readonly: false, formconfig: {allowedshapes: ['rect']},
+            value: '{"nodes":[]}', profile: 'flow', readonly: false, formconfigs: {allowedshapes: ['rect']},
             showViewToggle: true,
         });
         config.onChange('{"nodes":[1]}');
@@ -86,7 +86,7 @@ describe('database field adapter', () => {
     test('an empty value and a broken configuration still give an editor', () => {
         document.getElementById('value').value = '';
         init('editor', 'value', 'conceptmap', '{broken', false);
-        expect(mountValue.mock.calls[0][1]).toMatchObject({value: '', formconfig: undefined});
+        expect(mountValue.mock.calls[0][1]).toMatchObject({value: '', formconfigs: undefined});
     });
 
     test('nothing happens when the field is not on the page', () => {

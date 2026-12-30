@@ -32,22 +32,22 @@
  * @param {string} containerId The id of the element to mount the editor into.
  * @param {string} inputId The id of the hidden input carrying the map value.
  * @param {string} profile The diagram profile to constrain the map to.
- * @param {string} formconfigJson The profile form config (JSON) from mod_vimipad.
+ * @param {string} formconfigsJson The form configs (JSON) from mod_vimipad, by profile.
  * @param {boolean} readonly Whether the value is shown view-only (browse mode);
  *     read-only instances are mounted lazily when they scroll into view.
  */
-export const init = (containerId, inputId, profile, formconfigJson, readonly) => {
+export const init = (containerId, inputId, profile, formconfigsJson, readonly) => {
     const container = document.getElementById(containerId);
     const input = document.getElementById(inputId);
     if (!container || !input) {
         return;
     }
 
-    let formconfig;
+    let formconfigs;
     try {
-        formconfig = formconfigJson ? JSON.parse(formconfigJson) : undefined;
+        formconfigs = formconfigsJson ? JSON.parse(formconfigsJson) : undefined;
     } catch (e) {
-        formconfig = undefined;
+        formconfigs = undefined;
     }
 
     const mount = () => {
@@ -59,7 +59,7 @@ export const init = (containerId, inputId, profile, formconfigJson, readonly) =>
                 },
                 profile: profile,
                 readonly: readonly === true,
-                formconfig: formconfig,
+                formconfigs: formconfigs,
                 // Without the list the map could not be read by a screen reader.
                 showViewToggle: true,
                 getString: (key) => {

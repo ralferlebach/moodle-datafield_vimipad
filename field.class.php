@@ -167,9 +167,10 @@ class data_field_vimipad extends data_field_base {
         );
 
         $this->preload_editor_strings();
-        $formconfig = json_encode(\mod_vimipad\profile\profiles::form_config($profile));
+        // A map keeps the form in which it was drawn, also if the field has another one by now.
+        $formconfigs = json_encode(\mod_vimipad\profile\profiles::form_configs($profile, (string) $content));
         $PAGE->requires->js_call_amd('datafield_vimipad/field', 'init', [
-            $containerid, $inputid, $profile, $formconfig, false,
+            $containerid, $inputid, $profile, $formconfigs, false,
         ]);
 
         // Like the fields of Moodle: a mark for those that must be filled in.
@@ -504,9 +505,10 @@ class data_field_vimipad extends data_field_base {
         );
 
         $this->preload_editor_strings();
-        $formconfig = json_encode(\mod_vimipad\profile\profiles::form_config($profile));
+        // A map keeps the form in which it was drawn, also if the field has another one by now.
+        $formconfigs = json_encode(\mod_vimipad\profile\profiles::form_configs($profile, (string) $content));
         $PAGE->requires->js_call_amd('datafield_vimipad/field', 'init', [
-            $containerid, $inputid, $profile, $formconfig, true,
+            $containerid, $inputid, $profile, $formconfigs, true,
         ]);
 
         return html_writer::div($hidden . $container . $noscript, 'datafield_vimipad');

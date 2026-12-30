@@ -183,16 +183,19 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
         expect(after.x - before.x).toBeGreaterThan(80);
     });
 
-    // Guards the regression where Arrange started a map without stored
+    // Guards the regression where tidying up started a map without stored
     // positions at the canvas origin and pushed it off the canvas.
-    test('S5 - Arrange keeps every concept on screen', async ({page}) => {
+    test('S5 - tidying up keeps every concept on screen', async ({page}) => {
         await openEntryForm(page);
         for (const label of ['Sun', 'Ocean', 'Cloud', 'River']) {
             await addConcept(page, label);
         }
         await expect(node(page, 'River')).toBeVisible();
 
-        await page.getByRole('button', {name: /Re-?arrange layout/i}).first().click();
+        await page.getByRole('button', {name: 'Tidy up', exact: true}).click();
+        await page.locator('.vimipad-tidy-rebuild-all').click();
+        await expect(page.getByRole('button', {name: 'Undo', exact: true})).toBeEnabled();
+        await page.getByRole('button', {name: 'Fit to view', exact: true}).click();
 
         const canvas = (await page.locator('svg.vimipad-canvas').first().boundingBox())!;
         for (const label of ['Sun', 'Ocean', 'Cloud', 'River']) {

@@ -6,6 +6,18 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2026123002
+
+Needs mod_vimipad 2026123002. A state for development, not for real use.
+
+### Changed
+- The form of an entry has the canvas without an end and tidying up for the whole map or a part of it, gently or anew. The list and the
+  single view have buttons to show the whole map and for the regular size of 100 %, and none for changes. (#18)
+- A map is drawn by its own diagram form, also if the field has another one by now. (#18)
+
+### Build and tests
+- Browser stories show the 20 reference maps of mod_vimipad in the list, on their own and in the form, with two fields in every entry. (#18)
+
 ## 1.2.0-dev, build 2026123000
 
 No changes to the plugin itself. The number of the build is the one of the whole family.

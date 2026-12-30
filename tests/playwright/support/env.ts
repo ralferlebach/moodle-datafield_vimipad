@@ -34,6 +34,9 @@ export interface DatafieldEnv {
     /** A database in which every entry needs a map, with the ids of its two fields. */
     required: {id: string; map: string; title: string};
     recordId: string;
+    /** The folder of the reference maps, and the database that holds them. */
+    referenceDir: string;
+    reference: {id: string; fields: string[]; entries: string[]};
 }
 
 /**
@@ -60,6 +63,11 @@ export function readEnv(): DatafieldEnv {
             fullname: process.env.VIMIDATAFIELD_TEACHER_NAME ?? 'Tay Teacher',
         },
         other: {username: need('VIMIDATAFIELD_OTHER'), password: need('VIMIDATAFIELD_OTHER_PASS'), fullname: 'Ola Other'},
+        referenceDir: need('VIMIPAD_REFERENCE_DIR'),
+        reference: {
+            id: need('VIMIDATAFIELD_REFERENCE_ID'), fields: need('VIMIDATAFIELD_REFERENCE_FIELDS').split(','),
+            entries: need('VIMIDATAFIELD_REFERENCE_ENTRIES').split(','),
+        },
         fieldId: need('VIMIDATAFIELD_FIELD_ID'),
         required: {
             id: need('VIMIDATAFIELD_REQUIRED_ID'),
@@ -112,4 +120,11 @@ export async function scriptsReady(page: import('@playwright/test').Page): Promi
         const pending = (window as unknown as {M?: {util?: {pending_js?: unknown[]}}}).M?.util?.pending_js;
         return document.readyState === 'complete' && Array.isArray(pending) && pending.length === 0;
     }, undefined, {timeout: 30_000});
+}
+
+/** A reference map of ViMi Pad, and how to compare a drawing with it. See its tests/fixtures/representation/browser.js. */
+export interface ReferenceMap {id: string; profile: string; stored: {nodes: object[]}}
+export interface Reference {
+    maps: ReferenceMap[];
+    deviationsOf: (svg: import('@playwright/test').Locator, map: ReferenceMap, suite: string, path: string) => Promise<string[]>;
 }
