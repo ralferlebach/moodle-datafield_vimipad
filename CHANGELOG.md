@@ -6,6 +6,10 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2026123000
+
+No changes to the plugin itself. The number of the build is the one of the whole family.
+
 ## 1.2.0-dev, build 2026122907
 
 No changes to the plugin itself. A state for development, not for real use.
