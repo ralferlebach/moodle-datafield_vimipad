@@ -157,11 +157,26 @@ test.describe('datafield_vimipad - editing a map in an entry', () => {
             expect(n.stableid).toMatch(/^node_[0-9a-f]{12}$/);
         }
 
+        // A copy lies on nothing, neither here nor in the saved entry.
+        await node(page, 'Evaporation').click();
+        await page.locator('.vimipad-node-dock').getByRole('button', {name: 'Duplicate node'}).click();
+        const all = page.locator('.vimipad-canvas-node', {hasText: /Evaporation|Condensation/});
+        const free = async (): Promise<void> => {
+            await expect(all).toHaveCount(3, {timeout: 30_000});
+            const boxes = await Promise.all([0, 1, 2].map(async i => (await all.nth(i).boundingBox())!));
+            boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => {
+                expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false);
+            }));
+        };
+        await free();
+        const places = await all.evaluateAll(nodes => nodes.map(one => one.getAttribute('transform')).sort());
+
         await page.getByRole('button', {name: 'Save', exact: true}).click();
 
-        // The saved entry shows the same two concepts read-only.
-        await expect(node(page, 'Evaporation')).toBeVisible({timeout: 30_000});
-        await expect(node(page, 'Condensation')).toBeVisible();
+        // The saved entry shows the same concepts read-only.
+        await expect(page.getByRole('button', {name: 'Save', exact: true})).toHaveCount(0, {timeout: 30_000});
+        await free();
+        expect(await all.evaluateAll(nodes => nodes.map(one => one.getAttribute('transform')).sort())).toEqual(places);
     });
 
     // Guards the regression where every lock request was answered with an

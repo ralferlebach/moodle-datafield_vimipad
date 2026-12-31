@@ -6,6 +6,13 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2026123100
+
+Needs mod_vimipad 2026123100. A state for development, not for real use.
+
+### Changed
+- In an entry, new and copied concepts get a free place. (ralferlebach/moodle-mod_vimipad#60)
+
 ## 1.2.0-dev, build 2026123002
 
 Needs mod_vimipad 2026123002. A state for development, not for real use.
