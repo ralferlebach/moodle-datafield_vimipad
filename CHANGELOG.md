@@ -6,6 +6,14 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2027010100
+
+Needs mod_vimipad 2027010100. A state for development, not for real use.
+
+### Changed
+- In an entry, the copy of a concept stays in the containers of its original. If they are full, there is no copy but a message. This comes with
+  mod_vimipad, and a browser story tests it here as well. (ralferlebach/moodle-mod_vimipad#60)
+
 ## 1.2.0-dev, build 2026123100
 
 Needs mod_vimipad 2026123100. A state for development, not for real use.
