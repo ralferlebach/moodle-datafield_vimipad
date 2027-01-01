@@ -6,6 +6,94 @@ semantic-ish plain patch numbering.
 
 
 
+## 1.2.0-dev, build 2027010100
+
+Needs mod_vimipad 2027010100. A state for development, not for real use.
+
+### Changed
+- In an entry, the copy of a concept stays in the containers of its original. If they are full, there is no copy but a message. This comes with
+  mod_vimipad, and a browser story tests it here as well. (ralferlebach/moodle-mod_vimipad#60)
+
+## 1.2.0-dev, build 2026123100
+
+Needs mod_vimipad 2026123100. A state for development, not for real use.
+
+### Changed
+- In an entry, new and copied concepts get a free place. (ralferlebach/moodle-mod_vimipad#60)
+
+## 1.2.0-dev, build 2026123002
+
+Needs mod_vimipad 2026123002. A state for development, not for real use.
+
+### Changed
+- The form of an entry has the canvas without an end and tidying up for the whole map or a part of it, gently or anew. The list and the
+  single view have buttons to show the whole map and for the regular size of 100 %, and none for changes. (#18)
+- A map is drawn by its own diagram form, also if the field has another one by now. (#18)
+
+### Build and tests
+- Browser stories show the 20 reference maps of mod_vimipad in the list, on their own and in the form, with two fields in every entry. (#18)
+
+## 1.2.0-dev, build 2026123000
+
+No changes to the plugin itself. The number of the build is the one of the whole family.
+
+## 1.2.0-dev, build 2026122907
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Build and tests
+- A test for the list as it is shown: after a change of the group and while an entry waits for approval it has the maps
+  that somebody may see at this moment. (#17)
+
+### Documentation
+- tests/load/README.md also has the figures for 100 of the largest maps, for the time on the server and for a search. (#17)
+
+## 1.2.0-dev, build 2026122906
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Documentation
+- tests/load/README.md has figures for the list of entries. Nothing had to be changed: the first map can be used
+  after about a second, with 50 of the largest maps as well. (#17)
+
+## 1.2.0-dev, build 2026122905
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Documentation
+- GOVERNANCE.md says who decides, who has which role and who has access. CODE_OF_CONDUCT.md says how
+  people treat each other here. (mod_vimipad #32)
+- Commits have to be signed off, see CONTRIBUTING.md. It also says how dependencies are chosen. (mod_vimipad #32)
+- docs/architecture.md describes the parts and interfaces, docs/security.md what is protected and how.
+- The README has a quick start and says how to verify a download.
+
+### Build and tests
+- A release is signed: a statement by Sigstore says from which commit and by which workflow the ZIP was
+  built. (mod_vimipad #32)
+
+## 1.1.1, build 2026122904
+
+A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
+
+### Fixed
+- The settings of a field have the option "Required field". Until now a field could not be
+  made required, and one that was, from a preset or a backup, lost this when its settings were
+  saved. (#15)
+- A required field is not filled in by spaces, nor by a map from which everything has been
+  deleted again.
+- The search finds the texts that people have written into their maps, with all characters. It
+  no longer finds the names that the stored format uses itself.
+- The import of a file with entries names those that got no map although the field is required. It
+  adds them all the same, as it does for the fields of Moodle.
+- A search term with special characters is shown as it was typed.
+
+### Changed
+- The settings use a template, as the fields of Moodle do. `mod.html` is gone.
+
+### Build and tests
+- The form for entries is tested with a required map, in PHPUnit and as a browser story.
+- Updates of the test tools and the GitHub actions.
+
 ## 1.1.0, build 2026122800
 
 The first stable release after 1.0.0. The entries below, from "1.1.0-dev", say in detail what

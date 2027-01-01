@@ -1,7 +1,7 @@
 # datafield_vimipad — Playwright user-story tests
 
 Browser end-to-end tests that walk the real UI for each user role (Teacher,
-Student) as specified in the family-wide `ViMi_User_Stories.md`. **Every run
+Student). The comments in `stories.spec.ts` say what each story is about. **Every run
 records a video** — success as well as failure — so the HTML report shows real
 usage rather than a bare pass/fail list.
 
@@ -45,6 +45,16 @@ no test runs.
 For a release-candidate run, either merge the matching mod_vimipad first, or pin
 `VIMIPAD_REF` (workflow input or the `VIMIPAD_REF` variable) to a tag/SHA that
 provides the required build.
+
+## Every map looks the same everywhere (reference.spec.ts)
+
+The maps, what has to be seen and the comparison are those of mod_vimipad, in `tests/fixtures/representation/`.
+
+| Story | Checks |
+|---|---|
+| M1 | the list, in which a map is drawn once it comes into sight |
+| M2 | every entry on its own and in the form |
+| M3 | looking around changes nothing, and tidying up one field leaves the other alone |
 
 ## Accessibility (a11y.spec.ts)
 

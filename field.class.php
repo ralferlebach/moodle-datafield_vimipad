@@ -53,6 +53,21 @@ class data_field_vimipad extends data_field_base {
     }
 
     /**
+     * What the template for the settings of the field shows, see templates/vimipad.mustache.
+     *
+     * @return array
+     */
+    protected function get_field_params(): array {
+        $params = parent::get_field_params();
+        $selected = self::clamp_profile($this->field->param1 ?? null);
+        $params['profiles'] = [];
+        foreach (self::profile_options() as $value => $name) {
+            $params['profiles'][] = ['value' => $value, 'name' => $name, 'selected' => $value === $selected];
+        }
+        return $params;
+    }
+
+    /**
      * The field-type icon, served from this plugin instead of mod_data core.
      *
      * The base implementation resolves the icon inside mod_data
@@ -114,7 +129,7 @@ class data_field_vimipad extends data_field_base {
      * @return string HTML fragment.
      */
     public function display_add_field($recordid = 0, $formdata = null) {
-        global $DB;
+        global $DB, $OUTPUT, $PAGE;
 
         $content = '';
         if ($formdata) {
@@ -152,13 +167,18 @@ class data_field_vimipad extends data_field_base {
         );
 
         $this->preload_editor_strings();
-        global $PAGE;
-        $formconfig = json_encode(\mod_vimipad\profile\profiles::form_config($profile));
+        // A map keeps the form in which it was drawn, also if the field has another one by now.
+        $formconfigs = json_encode(\mod_vimipad\profile\profiles::form_configs($profile, (string) $content));
         $PAGE->requires->js_call_amd('datafield_vimipad/field', 'init', [
-            $containerid, $inputid, $profile, $formconfig, false,
+            $containerid, $inputid, $profile, $formconfigs, false,
         ]);
 
-        return html_writer::div($hidden . $container . $noscript, 'datafield_vimipad');
+        // Like the fields of Moodle: a mark for those that must be filled in.
+        $mark = empty($this->field->required) ? '' : html_writer::div(
+            $OUTPUT->pix_icon('req', get_string('requiredelement', 'form')),
+            'inline-req'
+        );
+        return html_writer::div($mark . $hidden . $container . $noscript, 'datafield_vimipad');
     }
 
     /**
@@ -200,10 +220,35 @@ class data_field_vimipad extends data_field_base {
     }
 
     /**
+     * Whether there is something in the field, for the check of required fields.
+     *
+     * It is what would be stored that counts: a few spaces are no map, and neither is one
+     * whose last concept has been deleted.
+     *
+     * @param mixed $value The submitted value.
+     * @param string $name The name of the field in the form (unused; single-value field).
+     * @return bool
+     */
+    public function notemptyfield($value, $name) {
+        $value = self::normalise_value($value);
+        $map = json_decode($value, true);
+        if (!is_array($map) || !isset($map['profile'])) {
+            return $value !== '';
+        }
+        foreach (['nodes', 'relations', 'containers'] as $kind) {
+            if (($map[$kind] ?? []) !== []) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Store a value from an imported file.
      *
-     * The import writes the entries one by one and cannot take any back. An entry whose map
-     * cannot be used gets none, and a message names it.
+     * The import writes the entries one by one and cannot take any back, whatever is required
+     * for them. An entry whose map cannot be used gets none, and a message names it. So does one
+     * without a map where there has to be one.
      *
      * @param int $recordid The new entry.
      * @param string $value The value from the file.
@@ -211,7 +256,7 @@ class data_field_vimipad extends data_field_base {
      * @return bool
      */
     public function update_content_import($recordid, $value, $name = '') {
-        if (!$this->can_store($value)) {
+        if (!$this->can_store($value) || ($this->is_required() && !$this->notemptyfield($value, $name))) {
             \core\notification::error(get_string('invalidmapimport', 'datafield_vimipad', (object) [
                 'field' => format_string($this->field->name), 'entry' => (int) $recordid,
             ]));
@@ -232,6 +277,19 @@ class data_field_vimipad extends data_field_base {
     }
 
     /**
+     * Whether every entry needs a map.
+     *
+     * @return bool
+     */
+    private function is_required(): bool {
+        global $DB;
+
+        // The import of entries knows no more than the name and the type of a field.
+        $this->field->required ??= $DB->get_field('data_fields', 'required', ['id' => $this->field->id]);
+        return !empty($this->field->required);
+    }
+
+    /**
      * The profile that the maps in this field have.
      *
      * @return string
@@ -239,7 +297,7 @@ class data_field_vimipad extends data_field_base {
     private function profile(): string {
         global $DB;
 
-        // The import of entries knows no more than the name and the type of a field.
+        // See is_required().
         $this->field->param1 ??= $DB->get_field('data_fields', 'param1', ['id' => $this->field->id]);
         return self::clamp_profile($this->field->param1);
     }
@@ -278,8 +336,8 @@ class data_field_vimipad extends data_field_base {
      * mod_data calls this on every field when it builds the advanced search
      * form, and data_field_base does not provide a default. Without it the
      * database activity's browse page dies with "Call to undefined method".
-     * The stored value is the map JSON, whose node and relation labels are
-     * plain text, so a substring search over it finds maps by their labels.
+     * What is searched is the text that people have written into their maps, see
+     * {@see data_field_vimipad::generate_sql()}.
      *
      * @param string $value The current search value.
      * @return string HTML for the search input.
@@ -297,12 +355,15 @@ class data_field_vimipad extends data_field_base {
             'size' => 16,
             'id' => 'f_' . $fieldid,
             'name' => 'f_' . $fieldid,
-            'value' => s($value),
+            'value' => $value,
         ]);
     }
 
     /**
      * Read this field's search value from the request.
+     *
+     * As it was typed, since a label can contain any character. It is escaped where it is
+     * shown and bound where it is searched for.
      *
      * @param array|null $defaults Default values keyed by parameter name.
      * @return string The submitted search term.
@@ -312,27 +373,92 @@ class data_field_vimipad extends data_field_base {
         if (empty($defaults[$param])) {
             $defaults = [$param => ''];
         }
-        return optional_param($param, $defaults[$param], PARAM_NOTAGS);
+        return optional_param($param, $defaults[$param], PARAM_RAW_TRIMMED);
     }
 
     /**
      * Build the SQL that matches entries against the search term.
+     *
+     * A map is stored as JSON. Its keys and identifiers are no text of anybody, and JSON has
+     * several ways to write one and the same label. So the database only picks the maps that
+     * can contain the term, and what people have written in them decides. Which entries
+     * somebody may see is up to the query that this becomes a part of.
      *
      * @param string $tablealias Alias of the data_content table.
      * @param string $value The search term.
      * @return array An array of the SQL fragment and its named parameters.
      */
     public function generate_sql($tablealias, $value) {
+        static $number = 0;
+
+        $ids = [];
+        $term = \core_text::strtolower((string) $value);
+        foreach ($this->maps_that_can_contain((string) $value) as $record) {
+            foreach (self::map_texts($record->content) as $text) {
+                if (str_contains(\core_text::strtolower($text), $term)) {
+                    $ids[] = (int) $record->id;
+                    break;
+                }
+            }
+        }
+        $found = $ids === [] ? '1 = 0' : "{$tablealias}.id IN (" . implode(',', $ids) . ')';
+        // Moodle takes a condition without parameters for one about names of people.
+        $name = 'df_vimipad_' . ++$number;
+        return [" ({$tablealias}.fieldid = :{$name} AND {$found}) ", [$name => (int) $this->field->id]];
+    }
+
+    /**
+     * The stored maps of this field that can contain a text, and maybe some more.
+     *
+     * @param string $text The text.
+     * @return \moodle_recordset With id and content.
+     */
+    private function maps_that_can_contain(string $text): \moodle_recordset {
         global $DB;
 
-        static $i = 0;
-        $i++;
-        $name = 'df_vimipad_' . $i;
-        $like = $DB->sql_like("{$tablealias}.content", ":{$name}", false);
-        return [
-            " ({$tablealias}.fieldid = " . (int) $this->field->id . " AND {$like}) ",
-            [$name => '%' . $value . '%'],
-        ];
+        // The editor writes characters as they are and PHP often as \\uXXXX, where the search cannot
+        // tell upper case from lower case. Maps with such an escape are looked at in any case.
+        $patterns = ['\\u'];
+        foreach ([JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES] as $flags) {
+            $patterns[] = substr((string) json_encode($text, $flags | JSON_INVALID_UTF8_SUBSTITUTE), 1, -1);
+        }
+        $where = [];
+        $params = ['fieldid' => $this->field->id];
+        foreach (array_unique($patterns) as $number => $pattern) {
+            // A backslash is part of the text here. For other letters than those from A to Z it is up to
+            // the database whether it knows their other case, so they are left open.
+            $pattern = $DB->sql_like_escape(str_replace('\\', '\\\\', $pattern));
+            $where[] = $DB->sql_like('content', ":pattern$number", false);
+            $params["pattern$number"] = '%' . preg_replace('/[^\x00-\x7F]+/', '%', $pattern) . '%';
+        }
+        return $DB->get_recordset_select(
+            'data_content',
+            'fieldid = :fieldid AND (' . implode(' OR ', $where) . ')',
+            $params,
+            '',
+            'id, content'
+        );
+    }
+
+    /**
+     * What people have written in a map: the labels of all elements and the texts of the concepts.
+     *
+     * @param string|null $json The stored map.
+     * @return string[]
+     */
+    private static function map_texts(?string $json): array {
+        $map = json_decode((string) $json, true);
+        $texts = [];
+        foreach (['nodes', 'relations', 'containers'] as $kind) {
+            foreach (is_array($map[$kind] ?? null) ? $map[$kind] : [] as $element) {
+                foreach (['label', 'content'] as $key) {
+                    if (is_scalar($element[$key] ?? null)) {
+                        $texts[] = (string) $element[$key];
+                    }
+                }
+            }
+        }
+        return $texts;
     }
 
     /**
@@ -379,9 +505,10 @@ class data_field_vimipad extends data_field_base {
         );
 
         $this->preload_editor_strings();
-        $formconfig = json_encode(\mod_vimipad\profile\profiles::form_config($profile));
+        // A map keeps the form in which it was drawn, also if the field has another one by now.
+        $formconfigs = json_encode(\mod_vimipad\profile\profiles::form_configs($profile, (string) $content));
         $PAGE->requires->js_call_amd('datafield_vimipad/field', 'init', [
-            $containerid, $inputid, $profile, $formconfig, true,
+            $containerid, $inputid, $profile, $formconfigs, true,
         ]);
 
         return html_writer::div($hidden . $container . $noscript, 'datafield_vimipad');
@@ -465,6 +592,9 @@ class data_field_vimipad extends data_field_base {
     /**
      * Reduce a submitted field value to the plain string that is stored.
      *
+     * A web service can send anything. What is no text is written as JSON, so a map that
+     * arrives as an object is one, and everything else is refused as no map.
+     *
      * @param mixed $value The submitted value (may arrive as a single-element array).
      * @return string The trimmed value.
      */
@@ -472,7 +602,7 @@ class data_field_vimipad extends data_field_base {
         if (is_array($value)) {
             $value = reset($value);
         }
-        return trim((string)$value);
+        return trim(is_object($value) || is_array($value) ? (string) json_encode($value) : (string) $value);
     }
 
     /**

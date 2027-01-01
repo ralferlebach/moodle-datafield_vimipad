@@ -71,6 +71,27 @@ Install the plugin like any other plugin to folder
 
 See http://docs.moodle.org/en/Installing_plugins for details on installing Moodle plugins
 
+Verifying a download
+--------------------
+
+Next to the ZIP every release has its SHA-256 checksum and, from 1.2.0 on, a signed statement about which commit
+and which workflow it was built from. GitHub signs it by means of Sigstore, so there is no key to download. With the
+command line tool of GitHub:
+
+`gh attestation verify moodle-datafield_vimipad-<version>.zip --repo ralferlebach/moodle-datafield_vimipad`
+
+The command fails if the file was changed or was not built by the pipeline of this repository. Without
+the tool, `sha256sum -c moodle-datafield_vimipad-<version>.zip.sha256` tells whether the file has arrived complete.
+
+
+
+Quick start
+-----------
+
+1. Open a Database activity and add a field of the type "ViMi Pad" under "Fields". Choose a diagram form and save.
+2. Reset or adapt the templates, so that they show the new field.
+3. Add an entry and draw a map in the form.
+
 
 Usage & Settings
 ----------------
@@ -108,6 +129,14 @@ plugin stores nothing of its own, which is also why it declares no personal data
 In the entry form the embedded editor is live; in list and single view the same map is rendered
 read-only. Searching the field matches the text inside the map, so an entry can be found by a
 concept it contains rather than only by its title.
+
+If the field is required, the entry form refuses an entry without a map, and so do the web services.
+The import of entries from a file adds every line, as it does for the fields of Moodle; a message names
+the entries that got no map.
+
+**Pitfall:** this is what the field does in the advanced search. The simple search box above the entries
+belongs to the Database activity. It looks at stored values as they are, so words of the storage format
+find every map there.
 
 **Pitfall:** the diagram form is fixed once maps exist. Plan which form fits the collection before
 participants start, or add a second field rather than converting the first.

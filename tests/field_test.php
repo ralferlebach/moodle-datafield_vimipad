@@ -308,4 +308,48 @@ final class field_test extends \advanced_testcase {
         $options = \data_field_vimipad::profile_options();
         $this->assertSame(array_values(\mod_vimipad\profile\profiles::all()), array_keys($options));
     }
+
+    /**
+     * The reference maps of ViMi Pad, one for every form and some special ones.
+     *
+     * @return array[] The stored maps as JSON.
+     */
+    public static function reference_maps(): array {
+        global $CFG;
+        $maps = json_decode(file_get_contents($CFG->dirroot . '/mod/vimipad/tests/fixtures/representation/maps.json'));
+        return array_column(array_map(static fn(\stdClass $map): array => [$map->id, [json_encode($map->stored)]], $maps), 1, 0);
+    }
+
+    /**
+     * What is stored reaches the page as it is, in the form and when browsing, with the rules of its own form.
+     *
+     * @dataProvider reference_maps
+     * @param string $map The map as JSON.
+     */
+    public function test_a_map_stays_what_it_is(string $map): void {
+        global $DB, $PAGE;
+        $field = $this->field();
+        $entry = $DB->insert_record('data_records', (object) ['dataid' => $field->data->id, 'userid' => 2, 'groupid' => 0,
+            'timecreated' => 1, 'timemodified' => 1]);
+        // The field can have been set to another form after the entry was made.
+        $DB->insert_record('data_content', (object) ['fieldid' => $field->field->id, 'recordid' => $entry, 'content' => $map]);
+        $profile = json_decode($map)->profile;
+        foreach ([$field->display_add_field($entry), $field->display_browse_field($entry, 'singletemplate')] as $html) {
+            $page = new \DOMDocument();
+            $page->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR);
+            $this->assertSame($map, $page->getElementsByTagName('input')->item(0)->getAttribute('value'));
+        }
+        $calls = new \ReflectionProperty(\page_requirements_manager::class, 'amdjscode');
+        $calls = array_values(array_filter(
+            $calls->getValue($PAGE->requires),
+            static fn(string $js): bool => str_contains($js, 'datafield_vimipad/field')
+        ));
+        $this->assertCount(2, $calls);
+        foreach ($calls as $call) {
+            $this->assertSame(1, preg_match('/init\((.*?)\);/s', $call, $found));
+            $configs = json_decode(json_decode("[$found[1]]")[3], true);
+            $this->assertEqualsCanonicalizing(array_unique(['conceptmap', $profile]), array_keys($configs));
+            $this->assertSame($profile, $configs[$profile]['profile']);
+        }
+    }
 }
